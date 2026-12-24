@@ -1,0 +1,174 @@
+/*
+ * Strealth – Custom Tailwind-Compatible Color Utilities
+ * Generated to replace cdn.tailwindcss.com custom colors
+ * Colors: burgundy, gold, rose, card-bg
+ */
+
+/* ---- Font Families ---- */
+.font-heading { font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif !important; }
+.font-sans { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif !important; }
+
+/* ---- Burgundy (#7a1f3d) ---- */
+.text-burgundy { color: #7a1f3d !important; }
+.bg-burgundy { background-color: #7a1f3d !important; }
+.border-burgundy { border-color: #7a1f3d !important; }
+.ring-burgundy { --tw-ring-color: #7a1f3d !important; }
+.from-burgundy { --tw-gradient-from: #7a1f3d !important; }
+.to-burgundy { --tw-gradient-to: #7a1f3d !important; }
+.via-burgundy { --tw-gradient-via: #7a1f3d !important; }
+.placeholder-burgundy::placeholder { color: #7a1f3d !important; }
+.divide-burgundy > * + * { border-color: #7a1f3d !important; }
+
+/* Burgundy dark (#5c142c) */
+.text-burgundy-dark { color: #5c142c !important; }
+.bg-burgundy-dark { background-color: #5c142c !important; }
+.border-burgundy-dark { border-color: #5c142c !important; }
+.hover\:bg-burgundy-dark:hover { background-color: #5c142c !important; }
+.hover\:text-burgundy-dark:hover { color: #5c142c !important; }
+
+/* Burgundy light (#94294d) */
+.text-burgundy-light { color: #94294d !important; }
+.bg-burgundy-light { background-color: #94294d !important; }
+.border-burgundy-light { border-color: #94294d !important; }
+
+/* Opacity variants */
+.bg-burgundy\/10 { background-color: rgba(122,31,61,0.1) !important; }
+.bg-burgundy\/20 { background-color: rgba(122,31,61,0.2) !important; }
+.bg-burgundy\/30 { background-color: rgba(122,31,61,0.3) !important; }
+.bg-burgundy\/40 { background-color: rgba(122,31,61,0.4) !important; }
+.bg-burgundy\/50 { background-color: rgba(122,31,61,0.5) !important; }
+.bg-burgundy\/60 { background-color: rgba(122,31,61,0.6) !important; }
+.bg-burgundy\/70 { background-color: rgba(122,31,61,0.7) !important; }
+.bg-burgundy\/80 { background-color: rgba(122,31,61,0.8) !important; }
+.bg-burgundy\/90 { background-color: rgba(122,31,61,0.9) !important; }
+.text-burgundy\/70 { color: rgba(122,31,61,0.7) !important; }
+.text-burgundy\/80 { color: rgba(122,31,61,0.8) !important; }
+.border-burgundy\/20 { border-color: rgba(122,31,61,0.2) !important; }
+.border-burgundy\/30 { border-color: rgba(122,31,61,0.3) !important; }
+.border-burgundy\/40 { border-color: rgba(122,31,61,0.4) !important; }
+.ring-burgundy\/30 { --tw-ring-color: rgba(122,31,61,0.3) !important; }
+
+/* Hover variants */
+.hover\:bg-burgundy:hover { background-color: #7a1f3d !important; }
+.hover\:text-burgundy:hover { color: #7a1f3d !important; }
+.hover\:border-burgundy:hover { border-color: #7a1f3d !important; }
+.hover\:bg-burgundy\/90:hover { background-color: rgba(122,31,61,0.9) !important; }
+
+/* Focus variants */
+.focus\:ring-burgundy:focus { --tw-ring-color: #7a1f3d !important; }
+.focus\:border-burgundy:focus { border-color: #7a1f3d !important; }
+
+/* ---- Gold (#e8b030) ---- */
+.text-gold { color: #e8b030 !important; }
+.bg-gold { background-color: #e8b030 !important; }
+.border-gold { border-color: #e8b030 !important; }
+.from-gold { --tw-gradient-from: #e8b030 !important; }
+.to-gold { --tw-gradient-to: #e8b030 !important; }
+
+/* Gold light (#ffd447) */
+.text-gold-light { color: #ffd447 !important; }
+.bg-gold-light { background-color: #ffd447 !important; }
+.border-gold-light { border-color: #ffd447 !important; }
+.from-gold-light { --tw-gradient-from: #ffd447 !important; }
+.to-gold-light { --tw-gradient-to: #ffd447 !important; }
+
+/* Gold dark (#c99625) */
+.text-gold-dark { color: #c99625 !important; }
+.bg-gold-dark { background-color: #c99625 !important; }
+.border-gold-dark { border-color: #c99625 !important; }
+
+/* Opacity variants */
+.bg-gold\/10 { background-color: rgba(232,176,48,0.1) !important; }
+.bg-gold\/20 { background-color: rgba(232,176,48,0.2) !important; }
+.bg-gold\/30 { background-color: rgba(232,176,48,0.3) !important; }
+
+/* Hover variants */
+.hover\:bg-gold:hover { background-color: #e8b030 !important; }
+.hover\:bg-gold-dark:hover { background-color: #c99625 !important; }
+.hover\:text-gold:hover { color: #e8b030 !important; }
+
+/* ---- Rose (#d9778a) ---- */
+.text-rose { color: #d9778a !important; }
+.bg-rose { background-color: #d9778a !important; }
+.border-rose { border-color: #d9778a !important; }
+.from-rose { --tw-gradient-from: #d9778a !important; }
+.to-rose { --tw-gradient-to: #d9778a !important; }
+
+/* Rose light (#fdedf0) */
+.text-rose-light { color: #fdedf0 !important; }
+.bg-rose-light { background-color: #fdedf0 !important; }
+.border-rose-light { border-color: #fdedf0 !important; }
+
+/* Rose dark (#b85a6d) */
+.text-rose-dark { color: #b85a6d !important; }
+.bg-rose-dark { background-color: #b85a6d !important; }
+.border-rose-dark { border-color: #b85a6d !important; }
+
+/* Opacity variants */
+.bg-rose\/10 { background-color: rgba(217,119,138,0.1) !important; }
+.bg-rose\/20 { background-color: rgba(217,119,138,0.2) !important; }
+.bg-rose\/30 { background-color: rgba(217,119,138,0.3) !important; }
+.bg-rose\/50 { background-color: rgba(217,119,138,0.5) !important; }
+.text-rose\/70 { color: rgba(217,119,138,0.7) !important; }
+.border-rose\/20 { border-color: rgba(217,119,138,0.2) !important; }
+.border-rose\/30 { border-color: rgba(217,119,138,0.3) !important; }
+
+/* Hover variants */
+.hover\:bg-rose:hover { background-color: #d9778a !important; }
+.hover\:bg-rose\/20:hover { background-color: rgba(217,119,138,0.2) !important; }
+.hover\:text-rose:hover { color: #d9778a !important; }
+
+/* ---- Card Background (#f4f1ee) ---- */
+.bg-card-bg { background-color: #f4f1ee !important; }
+.text-card-bg { color: #f4f1ee !important; }
+.border-card-bg { border-color: #f4f1ee !important; }
+
+/* ---- Extra Tailwind v2 missing classes needed by this app ---- */
+/* animate-in (simple fade) */
+.animate-in { animation: animIn 0.3s ease-out both; }
+@keyframes animIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.slide-in-from-bottom-4 { animation: slideUp 0.3s ease-out both; }
+@keyframes slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+.fade-in { animation: fadeIn 0.25s ease both; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+/* backdrop-blur-xs */
+.backdrop-blur-xs { backdrop-filter: blur(2px); }
+
+/* shadow-xs, shadow-2xs */
+.shadow-xs { box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.shadow-2xs { box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+
+/* rounded-bl-xs, rounded-br-xs */
+.rounded-bl-xs { border-bottom-left-radius: 2px; }
+.rounded-br-xs { border-bottom-right-radius: 2px; }
+
+/* active:scale-95 */
+.active\:scale-95:active { transform: scale(0.95); }
+
+/* bg-[#...] inline bg color fix for body */
+body.bg-\[\#f0ede8\] { background-color: #f0ede8 !important; }
+
+/* text-[#...] utility */
+body.text-\[\#222222\] { color: #222222 !important; }
+
+/* Common sizes used as text-[Npx] */
+.text-\[9px\]  { font-size: 9px  !important; }
+.text-\[10px\] { font-size: 10px !important; }
+.text-\[11px\] { font-size: 11px !important; }
+.text-\[12px\] { font-size: 12px !important; }
+.text-\[13px\] { font-size: 13px !important; }
+.text-\[14px\] { font-size: 14px !important; }
+.text-\[15px\] { font-size: 15px !important; }
+.text-\[8px\]  { font-size: 8px  !important; }
+
+/* min-w-0 */
+.min-w-0 { min-width: 0 !important; }
+
+/* z indexes used */
+.z-\[70\] { z-index: 70 !important; }
+.z-\[60\] { z-index: 60 !important; }
+
+/* Gradient helpers used in AI avatar stage */
+.from-purple-50\/80 { --tw-gradient-from: rgba(245,243,255,0.8); }
+.to-pink-50\/50 { --tw-gradient-to: rgba(253,242,248,0.5); }

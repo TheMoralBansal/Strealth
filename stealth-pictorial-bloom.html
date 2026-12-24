@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Strealth — Social Wellness & Health Twin</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: {
+              DEFAULT: '#7a1f3d',
+              dark: '#5c142c',
+              light: '#94294d'
+            },
+            gold: {
+              DEFAULT: '#e8b030',
+              light: '#ffd447',
+              dark: '#c99625'
+            },
+            rose: {
+              DEFAULT: '#d9778a',
+              light: '#fdedf0',
+              dark: '#b85a6d'
+            },
+            'card-bg': '#f4f1ee'
+          },
+          fontFamily: {
+            heading: ['Poppins', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Poppins & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js CDN for 7-day health trend charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-[#f0ede8] text-[#222222] min-h-screen">
+
+  <!-- TOP PRESENTATION HELPER BAR (For judges & live hackathon pitch) -->
+  <div class="presentation-bar w-full py-2 px-4 shadow-sm text-xs flex items-center justify-between z-30 sticky top-0">
+    <div class="flex items-center space-x-2">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="font-bold tracking-wide">Strealth</span>
+      <span class="hidden sm:inline text-white/70">| Social Wellness & Health Twin</span>
+    </div>
+    <div class="flex items-center space-x-2">
+      <button id="openPitchScriptBtn" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-md font-semibold transition-all">
+        🎤 3-Min Pitch Script
+      </button>
+      <button id="topQuickResetBtn" class="bg-gold hover:bg-gold-dark text-gray-900 px-2.5 py-1 rounded-md font-bold transition-all shadow-xs">
+        🔄 Reset Demo (Aanya)
+      </button>
+      <button id="toggleDeviceFrameBtn" class="hidden md:inline-block bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-md transition-all">
+        🖥️ Expanded View
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER (Styled as mobile phone frame for presentation) -->
+  <div class="mobile-device-container">
+
+    <!-- TOP HEADER -->
+    <header class="bg-white border-b border-gray-100 px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-full bg-burgundy/10 border border-burgundy/20 flex items-center justify-center font-bold text-burgundy text-base">
+          A
+        </div>
+        <div>
+          <h2 id="userGreetingName" class="font-bold text-sm text-gray-900 leading-tight">Good morning, Aanya</h2>
+          <div class="flex items-center space-x-1.5 mt-0.5">
+            <span class="w-2 h-2 rounded-full bg-green-500"></span>
+            <span id="headerStageBadge" class="text-xs text-gray-500 font-medium">Fledgling</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <div id="headerStreakBadge" class="bg-orange-50 text-orange-600 border border-orange-200 px-2.5 py-1 rounded-full text-xs font-bold">
+          🔥 6 days
+        </div>
+        <button data-view-target="privacy" class="p-2 text-gray-400 hover:text-burgundy transition-colors" title="Settings & Privacy Vault">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT VIEWS WRAPPER -->
+    <main class="flex-1 pb-24 overflow-y-auto">
+
+      <!-- ========================================== -->
+      <!-- VIEW 1: PULSE (Home & Health Dashboard)     -->
+      <!-- ========================================== -->
+      <section id="view-pulse" class="app-view p-5 space-y-5">
+        
+        <!-- HERO TWIN CARD (Screen 1 from Deck) -->
+        <div class="bg-gradient-to-b from-[#faf8f6] to-white rounded-3xl p-5 border border-[#ece8e3] text-center shadow-xs relative overflow-hidden">
+          
+          <!-- Speech Bubble -->
+          <div class="speech-bubble inline-block max-w-[280px] px-4 py-2.5 rounded-2xl mb-2 text-xs font-medium text-gray-700">
+            <span id="homeTwinSpeech">I feel great today!</span>
+          </div>
+
+          <!-- Twin Interactive Avatar -->
+          <div id="homeTwinHero" class="flex justify-center items-center my-1 cursor-pointer transition-transform hover:scale-105" data-view-target="twin" title="Tap to see score breakdown">
+            <!-- Inline SVG rendered by twin.js -->
+          </div>
+
+          <div class="mt-2 flex items-center justify-center space-x-2">
+            <span id="homeTwinStageName" class="text-xs font-bold text-burgundy bg-burgundy/10 px-3 py-1 rounded-full">
+              Stage 2 · Fledgling
+            </span>
+            <button data-view-target="twin" class="text-xs text-gray-400 hover:text-burgundy underline">
+              View Stats & Evolution &rarr;
+            </button>
+          </div>
+
+          <!-- Quick Daily Checkin CTA -->
+          <div class="mt-5">
+            <button id="homeDailyCheckinBtn" class="w-full py-3.5 px-4 rounded-xl font-heading font-bold text-sm shadow-sm transition-all btn-gold">
+              Daily check-in
+            </button>
+          </div>
+        </div>
+
+        <!-- TODAY'S METRICS SNAPSHOT -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Mood Box -->
+          <div class="bg-card-bg p-3.5 rounded-2xl border border-[#ece8e3]">
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Today's Mood</span>
+            <div id="homeTodayMood" class="text-sm font-bold text-gray-900 mt-1 flex items-center space-x-1">
+              <span>🙂 Good</span>
+            </div>
+            <div class="text-[11px] text-gray-400 mt-1">Emoji & reflection</div>
+          </div>
+
+          <!-- Sleep Box -->
+          <div class="bg-card-bg p-3.5 rounded-2xl border border-[#ece8e3]">
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Sleep Rest</span>
+            <div id="homeTodaySleep" class="text-sm font-bold text-burgundy mt-1">
+              7.5 hrs
+            </div>
+            <div class="text-[11px] text-emerald-600 mt-1">✨ Target 7h met</div>
+          </div>
+
+          <!-- Hydration Bar (Full Width) -->
+          <div class="col-span-2 bg-card-bg p-4 rounded-2xl border border-[#ece8e3]">
+            <div class="flex items-center justify-between text-xs font-bold mb-2">
+              <span id="homeTodayWater" class="text-gray-800">Water 5 / 8 glasses</span>
+              <span class="text-gold-dark font-extrabold">62%</span>
+            </div>
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-gray-200">
+              <div id="homeTodayWaterProgress" class="h-full bg-gold transition-all duration-500 rounded-full" style="width: 62%;"></div>
+            </div>
+            <div class="flex justify-between items-center mt-2 text-[11px] text-gray-400">
+              <span>Goal: 8 glasses daily</span>
+              <span>💧 Drink 3 more to hit target</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI WEEKLY SUMMARY BANNER (Screen 3 Deck Hook) -->
+        <div class="bg-gradient-to-r from-burgundy to-burgundy-dark rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
+          <div class="flex items-start justify-between">
+            <div class="max-w-[240px]">
+              <div class="flex items-center space-x-1.5 text-gold text-xs font-bold mb-1">
+                <span>✦</span>
+                <span class="uppercase tracking-wider">AI Intelligence</span>
+              </div>
+              <h3 class="font-heading font-bold text-base leading-tight">Weekly Wellness Summary</h3>
+              <p class="text-xs text-white/80 mt-1 leading-relaxed">
+                Synthesized from your 7-day Pulse logs with strict non-diagnostic clinical guardrails.
+              </p>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-xl">
+              ✨
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between">
+            <span class="text-[11px] text-white/70">Bloom women's health kept private 🔒</span>
+            <button id="generateAISummaryBtn" class="bg-gold hover:bg-gold-light text-gray-900 font-bold text-xs px-3.5 py-2 rounded-xl transition-all shadow-xs">
+              Generate summary
+            </button>
+          </div>
+        </div>
+
+        <!-- 7-DAY WELLNESS DASHBOARD CHARTS (Section 5.3) -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-heading font-bold text-base text-gray-900">7-Day Trends</h3>
+              <p class="text-xs text-gray-500">Your habit patterns over the past week</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-gray-400">Weekly Score</span>
+              <div class="font-heading font-extrabold text-xl text-burgundy leading-none">
+                <span id="homeWellnessScore">62</span><span class="text-xs font-normal text-gray-400">/100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 1: Mood Trend -->
+          <div class="pt-2">
+            <div class="flex justify-between items-center mb-1 text-xs">
+              <span class="font-semibold text-gray-700">Mood Correlation</span>
+              <span class="text-[11px] text-gray-400">1 (Low) to 5 (Great)</span>
+            </div>
+            <div class="h-32 w-full">
+              <canvas id="chartMood"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Sleep Hours -->
+          <div class="pt-3 border-t border-gray-100">
+            <div class="flex justify-between items-center mb-1 text-xs">
+              <span class="font-semibold text-gray-700">Sleep Duration (hrs)</span>
+              <span class="text-[11px] text-emerald-600 font-medium">Target 7.0h</span>
+            </div>
+            <div class="h-28 w-full">
+              <canvas id="chartSleep"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Hydration -->
+          <div class="pt-3 border-t border-gray-100">
+            <div class="flex justify-between items-center mb-1 text-xs">
+              <span class="font-semibold text-gray-700">Hydration (Glasses)</span>
+              <span class="text-[11px] text-gold-dark font-medium">Target 8 glasses</span>
+            </div>
+            <div class="h-28 w-full">
+              <canvas id="chartWater"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: Physical Activity -->
+          <div class="pt-3 border-t border-gray-100">
+            <div class="flex justify-between items-center mb-1 text-xs">
+              <span class="font-semibold text-gray-700">Activity (Minutes)</span>
+              <span class="text-[11px] text-rose font-medium">Goal 20m/day</span>
+            </div>
+            <div class="h-28 w-full">
+              <canvas id="chartActivity"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT 7-DAY LOG HISTORY -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h4 class="font-heading font-bold text-sm text-gray-900">Recent Check-in Logs</h4>
+            <span class="text-xs text-gray-400">Past 7 days</span>
+          </div>
+          <div id="pulseHistoryList" class="space-y-2">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 2: BLOOM (Women's Wellness - Pictorial Edition) -->
+      <!-- ========================================== -->
+      <section id="view-bloom" class="app-view hidden p-5 space-y-5">
+        
+        <!-- Bloom Header Banner -->
+        <div class="bg-gradient-to-r from-[#fdedf0] via-[#fff4f6] to-[#f8edeb] rounded-3xl p-5 border border-rose/30 shadow-xs relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center space-x-1.5 text-rose text-xs font-bold mb-0.5">
+                <span>🌸</span>
+                <span class="uppercase tracking-wider">Module: Bloom (Lite)</span>
+              </div>
+              <h2 class="font-heading font-extrabold text-xl text-burgundy">Women's Wellness</h2>
+              <p class="text-xs text-gray-600 mt-1 max-w-[260px] leading-relaxed">
+                Visual cycle wheel, hormonal rhythm & PCOS care. 100% private to you.
+              </p>
+            </div>
+            <div class="text-4xl animate-bounce duration-1000">🌺</div>
+          </div>
+
+          <!-- Non-negotiable Medical Disclaimer (Section 5.4 & 11) -->
+          <div class="mt-4 bg-white/90 backdrop-blur-xs rounded-xl p-2.5 border border-rose/30 flex items-start space-x-2 shadow-xs">
+            <span class="text-rose text-sm leading-none mt-0.5">🛡️</span>
+            <p class="text-[11px] text-gray-600 leading-snug">
+              <strong>Medical Disclaimer:</strong> Stealth offers wellness observations, not medical diagnoses. Talk to a doctor for medical concerns.
+            </p>
+          </div>
+        </div>
+
+        <!-- PICTORIAL VIEW SWITCHER PILL -->
+        <div class="bg-card-bg p-1 rounded-2xl flex items-center border border-gray-200">
+          <button type="button" id="tabBtnBloomWheel" onclick="window.switchBloomTab('wheel')" 
+                  class="flex-1 py-2 rounded-xl text-xs font-bold transition-all bg-white text-burgundy shadow-xs">
+            🌸 Pictorial Wheel (Visual)
+          </button>
+          <button type="button" id="tabBtnBloomCal" onclick="window.switchBloomTab('calendar')" 
+                  class="flex-1 py-2 rounded-xl text-xs font-semibold text-gray-500 hover:text-gray-800 transition-all">
+            📅 Calendar Numbers
+          </button>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB CONTENT A: PICTORIAL WHEEL & HORMONAL WAVE -->
+        <!-- ============================================ -->
+        <div id="bloomWheelTabContent" class="space-y-5">
+          
+          <!-- PICTORIAL LOTUS CYCLE WHEEL CARD -->
+          <div class="bg-gradient-to-b from-[#faf8f6] to-white rounded-3xl p-5 border border-[#ece8e3] text-center shadow-xs space-y-4">
+            
+            <div class="flex items-center justify-between px-2 text-xs">
+              <span class="font-bold text-gray-500 uppercase tracking-wider">Current Cycle Wheel</span>
+              <span id="bloomPhaseCountdown" class="bg-rose-50 text-rose font-bold px-2.5 py-0.5 rounded-full border border-rose-200">
+                Next period in ~5 days 🌸
+              </span>
+            </div>
+
+            <!-- Lotus Breathing SVG Wheel -->
+            <div id="bloomPictorialWheelContainer" class="py-1">
+              <!-- Dynamically generated SVG with animated Lotus Flower -->
+            </div>
+
+            <!-- Current Phase Info Card -->
+            <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-xs text-left space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span id="bloomPhaseDays" class="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+                    🍂 Days 18–29
+                  </span>
+                  <h3 id="bloomPhaseTitle" class="font-heading font-extrabold text-lg text-gray-900 mt-1">
+                    Luteal Phase
+                  </h3>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Est. Length</span>
+                  <span class="font-heading font-extrabold text-sm text-gray-700">29 Days</span>
+                </div>
+              </div>
+
+              <p id="bloomPhaseTagline" class="text-xs text-gray-600 font-medium italic">
+                Nesting, Focus & Mindful Care
+              </p>
+
+              <!-- 3 Visual Phase Insights (Superpower, Movement, Nutrition) -->
+              <div class="grid grid-cols-1 gap-2 pt-2 border-t border-gray-100 text-xs">
+                <div class="flex items-start space-x-2.5 p-2 bg-card-bg/60 rounded-xl">
+                  <span class="text-base leading-none">🔮</span>
+                  <div>
+                    <span class="font-bold text-gray-800">Phase Superpower:</span>
+                    <span id="bloomPhaseSuperpower" class="text-gray-600 block mt-0.5">Detail orientation & boundary setting</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start space-x-2.5 p-2 bg-card-bg/60 rounded-xl">
+                  <span class="text-base leading-none">🧘‍♀️</span>
+                  <div>
+                    <span class="font-bold text-gray-800">Best Movement:</span>
+                    <span id="bloomPhaseMovement" class="text-gray-600 block mt-0.5">Low-impact pilates, swimming, leisurely walks</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start space-x-2.5 p-2 bg-card-bg/60 rounded-xl">
+                  <span class="text-base leading-none">🥗</span>
+                  <div>
+                    <span class="font-bold text-gray-800">Recommended Nourish:</span>
+                    <span id="bloomPhaseNutrition" class="text-gray-600 block mt-0.5">Magnesium-rich dark cocoa, sweet potatoes, nuts</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HORMONAL WAVE INFOGRAPHIC CURVE -->
+          <div class="bg-white rounded-3xl p-4 border border-gray-100 shadow-xs space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="font-heading font-bold text-xs text-gray-800 uppercase tracking-wider">Hormonal Wave Infographic</h4>
+                <p class="text-[11px] text-gray-400">Estrogen (green) vs Progesterone (purple) curve</p>
+              </div>
+              <span class="text-[10px] bg-card-bg px-2 py-0.5 rounded-full font-semibold text-gray-600">Educational Guide</span>
+            </div>
+
+            <!-- SVG Hormonal Wave Container -->
+            <div id="bloomHormoneWaveContainer" class="pt-1">
+              <!-- Rendered by bloom-pictorial.js -->
+            </div>
+          </div>
+
+          <!-- PICTORIAL FLOW SELECTOR (Visual Droplets) -->
+          <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-heading font-bold text-sm text-gray-900">Period Flow Level</h3>
+                <p class="text-xs text-gray-400">Tap a droplet to set today's flow</p>
+              </div>
+              <span class="text-xs text-rose font-bold">Today</span>
+            </div>
+
+            <div id="bloomPictorialDropletsContainer" class="flex space-x-2">
+              <!-- Populated by bloom-pictorial.js -->
+            </div>
+          </div>
+
+          <!-- PICTORIAL SYMPTOM CARDS (Visual Illustrated Grid) -->
+          <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-heading font-bold text-sm text-gray-900">Symptom Canvas</h3>
+                <p class="text-xs text-gray-400">Tap cards to visually log sensations</p>
+              </div>
+              <span class="text-xs text-gray-400">Multiple selection</span>
+            </div>
+
+            <div id="bloomPictorialSymptomsContainer" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+              <!-- Illustrated cards rendered by bloom-pictorial.js -->
+            </div>
+
+            <!-- Private Reflection Note -->
+            <div class="pt-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Encrypted Reflection</label>
+              <input type="text" id="bloomLogNote" placeholder="e.g. Chamomile tea and heating pad helped ease cramps" 
+                     class="w-full p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none">
+            </div>
+
+            <button id="bloomSavePeriodBtn" class="w-full py-3 rounded-2xl bg-rose hover:bg-rose-dark text-white font-heading font-bold text-xs shadow-md transition-all">
+              Save Bloom Log 🔒
+            </button>
+          </div>
+
+          <!-- PICTORIAL PCOS HOLISTIC BALANCE GAUGES -->
+          <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-heading font-bold text-sm text-gray-900">PCOS Holistic Balance Index</h3>
+                <p class="text-xs text-gray-500">Visual equilibrium meters for hormonal care</p>
+              </div>
+              <span class="text-xs bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full font-semibold">Private 🔒</span>
+            </div>
+
+            <!-- 4 Progress Gauges -->
+            <div id="bloomPcosGaugesContainer" class="grid grid-cols-2 gap-2.5">
+              <!-- Rendered by bloom-pictorial.js -->
+            </div>
+
+            <!-- PCOS Private Notes Area -->
+            <div class="pt-3 border-t border-gray-100 space-y-2">
+              <span class="text-xs font-semibold text-gray-700 block">Add Private PCOS Observation</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="pcos-tag-btn px-2.5 py-1 rounded-lg border border-gray-200 text-xs text-gray-600 transition-all" data-tag="irregular cycle">🌿 Irregular cycle</button>
+                <button type="button" class="pcos-tag-btn px-2.5 py-1 rounded-lg border border-gray-200 text-xs text-gray-600 transition-all" data-tag="hair or skin changes">🌸 Skin & hair</button>
+                <button type="button" class="pcos-tag-btn px-2.5 py-1 rounded-lg border border-gray-200 text-xs text-gray-600 transition-all" data-tag="weight changes">⚖️ Weight shift</button>
+                <button type="button" class="pcos-tag-btn px-2.5 py-1 rounded-lg border border-gray-200 text-xs text-gray-600 transition-all" data-tag="fatigue">🌙 Energy dip</button>
+              </div>
+              <textarea id="inputPcosNote" rows="2" placeholder="Record physical observations (e.g. noticing hair changes or energy dips after lunch)..." class="w-full p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none"></textarea>
+              <button id="savePcosNoteBtn" class="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-black transition-all">
+                Save Note
+              </button>
+            </div>
+
+            <div class="pt-2">
+              <span class="text-xs font-semibold text-gray-500 block mb-1.5">Saved Journal Entries</span>
+              <div id="bloomPcosNotesList">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB CONTENT B: TRADITIONAL CALENDAR (Numbers) -->
+        <!-- ============================================ -->
+        <div id="bloomCalendarTabContent" class="hidden space-y-5">
+          <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-heading font-bold text-base text-gray-900">Cycle Calendar</h3>
+                <p class="text-xs text-gray-400">November 2026</p>
+              </div>
+              <div class="flex items-center space-x-2 text-xs">
+                <span class="flex items-center space-x-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose"></span>
+                  <span class="text-gray-500">Period</span>
+                </span>
+                <span class="flex items-center space-x-1">
+                  <span class="w-2.5 h-2.5 rounded-full border border-dashed border-rose bg-rose/20"></span>
+                  <span class="text-gray-500">Predicted</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Day names -->
+            <div class="grid grid-cols-7 text-center text-xs font-semibold text-gray-400 mb-2">
+              <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+            </div>
+
+            <!-- Calendar Grid Cells -->
+            <div id="bloomCalendarGrid" class="grid grid-cols-7 gap-1">
+              <!-- Rendered by app.js -->
+            </div>
+
+            <!-- Pattern Observations -->
+            <div class="mt-4 pt-3 border-t border-gray-100 bg-card-bg/60 p-3 rounded-xl">
+              <span class="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-1">Pattern Observations</span>
+              <div id="bloomObservationText" class="space-y-1">
+                <!-- Rendered by app.js -->
+              </div>
+              <div class="text-[10px] text-gray-400 mt-2 italic">
+                Estimated from user's last logged cycle averages (28-29 days rule).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 AWARENESS STORY GUIDES (Section 5.4) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="font-heading font-bold text-base text-gray-900">Wellness Awareness</h3>
+            <span class="text-xs text-rose font-medium">Curated Guides</span>
+          </div>
+          <div id="bloomAwarenessCardsList" class="space-y-3">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 3: HEALTH TWIN (Signature Feature)    -->
+      <!-- ========================================== -->
+      <section id="view-twin" class="app-view hidden p-5 space-y-5">
+        
+        <!-- Twin Hero Card -->
+        <div class="bg-gradient-to-b from-[#faf8f6] to-white rounded-3xl p-6 border border-[#ece8e3] text-center shadow-xs">
+          <span class="text-xs font-semibold text-gold uppercase tracking-wider">Signature Feature</span>
+          <h2 class="font-heading font-extrabold text-2xl text-burgundy mt-0.5">Your Health Twin</h2>
+          <p class="text-xs text-gray-500 mt-1 max-w-[280px] mx-auto">
+            An evolving digital companion that visually grows and reacts to your real-life wellness consistency.
+          </p>
+
+          <!-- Large Vector Preview -->
+          <div id="twinDetailPreview" class="flex justify-center items-center my-4">
+            <!-- Populated dynamically -->
+          </div>
+
+          <h3 id="twinDetailName" class="font-heading font-extrabold text-xl text-gray-900">
+            Fledgling
+          </h3>
+
+          <div class="flex items-center justify-center space-x-6 mt-3 text-xs">
+            <div>
+              <span class="text-gray-400 block">Weekly Score</span>
+              <span id="twinDetailScoreTotal" class="font-bold text-lg text-burgundy">62</span>/100
+            </div>
+            <div class="h-8 w-px bg-gray-200"></div>
+            <div>
+              <span class="text-gray-400 block">Days Logged</span>
+              <span id="twinDetailDaysLogged" class="font-bold text-lg text-gray-900">6</span> days
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-PART WEEKLY SCORE BREAKDOWN (Section 5.5) -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-heading font-bold text-base text-gray-900">Score Breakdown</h3>
+            <span class="text-xs bg-card-bg text-gray-600 px-2.5 py-1 rounded-full font-medium">Max 25 pts each</span>
+          </div>
+          <p class="text-xs text-gray-500">
+            Gamification formula based strictly on habit consistency, not medical diagnosis.
+          </p>
+
+          <div class="space-y-3 pt-2">
+            <!-- 1. Check-in Consistency -->
+            <div class="bg-card-bg p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-xs text-gray-800">Check-in Consistency</span>
+                <span class="text-[11px] text-gray-400 block">Days logged out of 7</span>
+              </div>
+              <span id="scoreConsistency" class="font-bold text-sm text-burgundy">21 / 25</span>
+            </div>
+
+            <!-- 2. Sleep Hours -->
+            <div class="bg-card-bg p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-xs text-gray-800">Sleep Quality</span>
+                <span class="text-[11px] text-gray-400 block">Share of days with 7+ hours</span>
+              </div>
+              <span id="scoreSleep" class="font-bold text-sm text-burgundy">17 / 25</span>
+            </div>
+
+            <!-- 3. Hydration Target -->
+            <div class="bg-card-bg p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-xs text-gray-800">Hydration Fulfillment</span>
+                <span class="text-[11px] text-gray-400 block">Average glasses vs 8-glass goal</span>
+              </div>
+              <span id="scoreHydration" class="font-bold text-sm text-burgundy">20 / 25</span>
+            </div>
+
+            <!-- 4. Active Movement -->
+            <div class="bg-card-bg p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-xs text-gray-800">Active Movement</span>
+                <span class="text-[11px] text-gray-400 block">Days with 20+ active minutes</span>
+              </div>
+              <span id="scoreActivity" class="font-bold text-sm text-burgundy">21 / 25</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 EVOLUTION STAGES LADDER -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-base text-gray-900">Evolution Stages</h3>
+          <p class="text-xs text-gray-500">How your digital twin levels up over time</p>
+          <div id="twinStagesLadder" class="space-y-2.5 pt-1">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 4: GATHER (Full Working Social Layer) -->
+      <!-- ========================================== -->
+      <section id="view-social" class="app-view hidden p-5 space-y-4">
+        
+        <!-- Gather Header -->
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center space-x-1 text-xs font-bold text-burgundy uppercase tracking-wider mb-0.5">
+              <span>🌿</span>
+              <span>Module: Gather</span>
+            </div>
+            <h2 class="font-heading font-extrabold text-xl text-gray-900 leading-tight">Wellness Circles</h2>
+            <p class="text-[11px] text-gray-500 mt-0.5">Connect. Share. Care. Socialize without habit guilt.</p>
+          </div>
+          <button onclick="window.gatherSocialEngine.openCreatePostModal()" 
+                  class="bg-burgundy hover:bg-burgundy-dark text-white px-3.5 py-2 rounded-2xl font-bold text-xs shadow-md transition-all flex items-center space-x-1.5">
+            <span>✏️</span>
+            <span>Post Win</span>
+          </button>
+        </div>
+
+        <!-- 24-HOUR WELLNESS STORIES CAROUSEL -->
+        <div class="bg-white rounded-3xl p-3.5 border border-gray-100 shadow-xs space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">24h Wellness Stories</span>
+            <span class="text-[10px] text-rose font-semibold">Tap to view</span>
+          </div>
+          <div id="gatherStoriesBar" class="flex space-x-3.5 overflow-x-auto pb-1 no-scrollbar pt-1">
+            <!-- Populated dynamically by gather-social.js -->
+          </div>
+        </div>
+
+        <!-- TOPIC FILTER PILLS (Explore Circles) -->
+        <div class="flex space-x-2 overflow-x-auto no-scrollbar py-1 text-xs">
+          <button onclick="filterGatherFeed('all')" class="gather-filter-chip flex-shrink-0 px-3 py-1.5 rounded-full font-bold transition-all bg-burgundy text-white shadow-xs" data-topic="all">
+            🌟 All Circles
+          </button>
+          <button onclick="filterGatherFeed('streak')" class="gather-filter-chip flex-shrink-0 px-3 py-1.5 rounded-full font-bold transition-all bg-gray-100 text-gray-700 hover:bg-gray-200" data-topic="streak">
+            🔥 Streaks
+          </button>
+          <button onclick="filterGatherFeed('water')" class="gather-filter-chip flex-shrink-0 px-3 py-1.5 rounded-full font-bold transition-all bg-gray-100 text-gray-700 hover:bg-gray-200" data-topic="water">
+            💧 Hydration Pals
+          </button>
+          <button onclick="filterGatherFeed('twin')" class="gather-filter-chip flex-shrink-0 px-3 py-1.5 rounded-full font-bold transition-all bg-gray-100 text-gray-700 hover:bg-gray-200" data-topic="twin">
+            🐣 Twin Evolutions
+          </button>
+        </div>
+
+        <!-- Privacy Assurance Banner -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-start space-x-2.5 shadow-xs">
+          <span class="text-emerald-700 text-base leading-none mt-0.5">🔒</span>
+          <div>
+            <h4 class="font-bold text-xs text-emerald-900 leading-tight">Privacy-Shielded Social Layer</h4>
+            <p class="text-[11px] text-emerald-700 mt-0.5 leading-relaxed">
+              Only chosen achievements and reflections are shared. Raw sleep hours, mood journal notes and cycle data remain private.
+            </p>
+          </div>
+        </div>
+
+        <!-- Gather Feed Stream -->
+        <div id="gatherFeedContainer" class="space-y-4">
+          <!-- Populated dynamically by gather-social.js with comments, likes & reactions -->
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 5: ROADMAP MOCKUPS (Gather, Whisper, Haven) -->
+      <!-- ========================================== -->
+      <section id="view-roadmap" class="app-view hidden p-5 space-y-5">
+        
+        <div>
+          <span class="text-xs font-semibold text-gold uppercase tracking-wider">Future Horizon</span>
+          <h2 class="font-heading font-extrabold text-xl text-gray-900 mt-0.5">Product Roadmap</h2>
+          <p class="text-xs text-gray-500">Mockup vision screens for judges to preview full ecosystem.</p>
+        </div>
+
+        <!-- 4 PHASES TABLE (Section 20 from Spec) -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-base text-gray-900">Roadmap Strategy</h3>
+          
+          <div class="space-y-2 text-xs">
+            <div class="p-3 bg-burgundy/5 border border-burgundy/20 rounded-xl">
+              <div class="flex items-center justify-between font-bold text-burgundy">
+                <span>NOW · Hackathon MVP (Working Prototype)</span>
+                <span class="text-[10px] bg-burgundy text-white px-2 py-0.5 rounded-full">Built</span>
+              </div>
+              <p class="text-gray-600 mt-1">Pulse tracking, Bloom women's lite, Health Twin evolution, AI weekly summary, selective achievement sharing.</p>
+            </div>
+
+            <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+              <div class="flex items-center justify-between font-bold text-gray-800">
+                <span>NEXT · Social Layer</span>
+                <span class="text-[10px] bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">Roadmap</span>
+              </div>
+              <p class="text-gray-600 mt-1">Gather interactive social feed & stories, Whisper camera-first private sharing, close friends circles.</p>
+            </div>
+
+            <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+              <div class="flex items-center justify-between font-bold text-gray-800">
+                <span>THEN · Communities</span>
+                <span class="text-[10px] bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">Roadmap</span>
+              </div>
+              <p class="text-gray-600 mt-1">Haven groups, anonymous discussions, verified expert live AMA sessions, group habit challenges.</p>
+            </div>
+
+            <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+              <div class="flex items-center justify-between font-bold text-gray-800">
+                <span>LATER · Sustainable Monetization</span>
+                <span class="text-[10px] bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">Roadmap</span>
+              </div>
+              <p class="text-gray-600 mt-1">Freemium core with paid premium wellness circles and masterclasses led by licensed professionals.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOCKUP 1: GATHER SOCIAL FEED -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-heading font-bold text-sm text-gray-900">Gather · Social & Stories</h3>
+            <span class="text-xs bg-rose-50 text-rose font-bold px-2.5 py-0.5 rounded-full">Coming Soon</span>
+          </div>
+          <div class="bg-gray-50 rounded-2xl p-4 border border-dashed border-gray-300 text-center">
+            <div class="flex justify-center space-x-3 mb-3">
+              <div class="w-12 h-12 rounded-full border-2 border-burgundy p-0.5"><div class="w-full h-full bg-burgundy/10 rounded-full flex items-center justify-center text-xs font-bold">You</div></div>
+              <div class="w-12 h-12 rounded-full border-2 border-gold p-0.5"><div class="w-full h-full bg-gold/10 rounded-full flex items-center justify-center text-xs font-bold">Maya</div></div>
+              <div class="w-12 h-12 rounded-full border-2 border-rose p-0.5"><div class="w-full h-full bg-rose/10 rounded-full flex items-center justify-center text-xs font-bold">Priya</div></div>
+              <div class="w-12 h-12 rounded-full border-2 border-gray-300 p-0.5"><div class="w-full h-full bg-gray-100 rounded-full flex items-center justify-center text-xs font-bold">+</div></div>
+            </div>
+            <p class="text-xs text-gray-500 font-medium">Stories, wellness circles & habit cheer feeds</p>
+          </div>
+        </div>
+
+        <!-- MOCKUP 2: WHISPER PRIVATE CAMERA -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-heading font-bold text-sm text-gray-900">Whisper · Disappearing Camera Snaps</h3>
+            <span class="text-xs bg-rose-50 text-rose font-bold px-2.5 py-0.5 rounded-full">Coming Soon</span>
+          </div>
+          <div class="bg-gray-900 rounded-2xl p-6 text-center text-white space-y-2">
+            <div class="w-12 h-12 rounded-full border-4 border-white/40 mx-auto flex items-center justify-center">
+              <span class="w-8 h-8 rounded-full bg-white"></span>
+            </div>
+            <p class="text-xs text-white/70">Ephemeral visual wellness check-ins that auto-disappear after 24h</p>
+          </div>
+        </div>
+
+        <!-- MOCKUP 3: HAVEN COMMUNITIES -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-heading font-bold text-sm text-gray-900">Haven · Safe Health Circles</h3>
+            <span class="text-xs bg-rose-50 text-rose font-bold px-2.5 py-0.5 rounded-full">Coming Soon</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="p-3 bg-card-bg rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-bold text-gray-800">Mental Wellness Circle</span>
+                <span class="text-gray-400 block text-[11px]">Anonymous peer support · 1.4k members</span>
+              </div>
+              <span class="text-burgundy font-bold">Join</span>
+            </div>
+            <div class="p-3 bg-card-bg rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-bold text-gray-800">Hormonal Health & PCOS</span>
+                <span class="text-gray-400 block text-[11px]">Moderated safe space · 890 members</span>
+              </div>
+              <span class="text-burgundy font-bold">Join</span>
+            </div>
+            <div class="p-3 bg-card-bg rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-bold text-gray-800">Campus Fitness & Movement</span>
+                <span class="text-gray-400 block text-[11px]">College daily streak group · 2.1k members</span>
+              </div>
+              <span class="text-burgundy font-bold">Join</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 6: PRIVACY & SETTINGS (Section 5.8)   -->
+      <!-- ========================================== -->
+      <section id="view-privacy" class="app-view hidden p-5 space-y-5">
+        
+        <div>
+          <span class="text-xs font-semibold text-burgundy uppercase tracking-wider">Privacy & Security</span>
+          <h2 class="font-heading font-extrabold text-xl text-gray-900 mt-0.5">Data Vault & Controls</h2>
+          <p class="text-xs text-gray-500">Transparent privacy boundaries. You own 100% of your data.</p>
+        </div>
+
+        <!-- WHAT IS SHARED VS WHAT STAYS PRIVATE (Section 5.8) -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-sm text-gray-900">Privacy Boundaries Matrix</h3>
+          
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+              <span class="font-bold text-emerald-800 block mb-1">✅ Visible to Friends (Selective Only)</span>
+              <ul class="text-emerald-700 space-y-1 list-disc list-inside">
+                <li>Explicitly posted achievement cards (e.g. "7-day streak")</li>
+                <li>Health Twin evolution stage name</li>
+              </ul>
+            </div>
+
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl">
+              <span class="font-bold text-rose-800 block mb-1">🔒 Strictly Private (Never Shared with Anyone)</span>
+              <ul class="text-rose-700 space-y-1 list-disc list-inside">
+                <li>Raw daily mood notes and emoji ratings</li>
+                <li>Exact sleep hours and sleep cycle data</li>
+                <li>Water glass counts and activity details</li>
+                <li>Logged physical symptoms and severity tags</li>
+                <li>All Bloom cycle dates, flow volume, and PCOS journal notes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI CONTROLS -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-sm text-gray-900">AI Privacy Controls</h3>
+          
+          <div class="flex items-center justify-between py-2 border-b border-gray-100">
+            <div class="pr-3">
+              <span class="font-semibold text-xs text-gray-800 block">Include Bloom cycle data in AI Summaries</span>
+              <span class="text-[11px] text-gray-400">Default: Excluded. We never send cycle notes to LLM without explicit opt-in.</span>
+            </div>
+            <input type="checkbox" id="settingToggleBloomAI" class="w-5 h-5 accent-burgundy cursor-pointer">
+          </div>
+        </div>
+
+        <!-- DEMO REHEARSAL & RESET -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-sm text-gray-900">Demo Account Manager</h3>
+          <p class="text-xs text-gray-500">
+            For hackathon rehearsal: Reset Aanya to Day 6 (Score ~62, Stage 2 Fledgling). Doing today's check-in will immediately trigger the Stage 3 Flyer Level Up moment for judges!
+          </p>
+
+          <button id="resetDemoDataBtn" class="w-full py-3 bg-gold hover:bg-gold-dark text-gray-900 font-bold text-xs rounded-xl shadow-xs transition-all">
+            🔄 Reset Demo Account (Day 6 State)
+          </button>
+        </div>
+
+        <!-- DISCLAIMER REAFFIRMATION -->
+        <div class="p-4 bg-gray-50 rounded-2xl border border-gray-200 text-center">
+          <p class="text-xs text-gray-500">
+            Stealth Prototype · HEXWARTZ 2026 Healthcare Track<br>
+            <span class="font-semibold">Tagline:</span> Connect. Share. Care.
+          </p>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- BOTTOM APP NAVIGATION BAR (5 Tabs) -->
+    <nav class="bg-white border-t border-gray-200 py-2.5 px-4 flex justify-around items-center absolute bottom-0 left-0 right-0 z-30 shadow-lg">
+      
+      <!-- Tab 1: Pulse -->
+      <button data-view-target="pulse" class="nav-item active flex flex-col items-center text-xs text-gray-400 transition-colors">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+        </svg>
+        <span>Pulse</span>
+      </button>
+
+      <!-- Tab 2: Bloom -->
+      <button data-view-target="bloom" class="nav-item flex flex-col items-center text-xs text-gray-400 transition-colors">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+        </svg>
+        <span>Bloom</span>
+      </button>
+
+      <!-- Tab 3: Health Twin -->
+      <button data-view-target="twin" class="nav-item flex flex-col items-center text-xs text-gray-400 transition-colors">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span>Twin</span>
+      </button>
+
+      <!-- Tab 4: Social / Gather Feed -->
+      <button data-view-target="social" class="nav-item flex flex-col items-center text-xs text-gray-400 transition-colors">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+        </svg>
+        <span>Gather</span>
+      </button>
+
+      <!-- Tab 5: Roadmap -->
+      <button data-view-target="roadmap" class="nav-item flex flex-col items-center text-xs text-gray-400 transition-colors">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg>
+        <span>Vision</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODALS (Check-in, Level Up, AI Summary, Share, Script)  -->
+  <!-- ======================================================= -->
+
+  <!-- MODAL 1: DAILY CHECK-IN FORM (Screen 1 & 5.2) -->
+  <div id="checkinModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-3">
+    <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4 animate-in slide-in-from-bottom-4">
+      <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+        <div>
+          <span class="text-xs font-bold text-burgundy uppercase tracking-wider">Pulse Check-in</span>
+          <h3 class="font-heading font-extrabold text-lg text-gray-900">How are you today?</h3>
+        </div>
+        <button id="closeCheckinModalBtn" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200">
+          ✕
+        </button>
+      </div>
+
+      <form id="dailyCheckinForm" class="space-y-4">
+        
+        <!-- 1. Mood Picker (5 dots/emojis per Deck Screen 1) -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-2">Select Your Mood</label>
+          <div class="grid grid-cols-5 gap-2 text-center">
+            <button type="button" class="mood-select-btn p-3 rounded-2xl bg-card-bg border border-gray-200 text-2xl flex flex-col items-center justify-center transition-all" data-mood="1">
+              <span>😞</span>
+              <span class="text-[10px] text-gray-500 mt-1">Low</span>
+            </button>
+            <button type="button" class="mood-select-btn p-3 rounded-2xl bg-card-bg border border-gray-200 text-2xl flex flex-col items-center justify-center transition-all" data-mood="2">
+              <span>🙁</span>
+              <span class="text-[10px] text-gray-500 mt-1">Meh</span>
+            </button>
+            <button type="button" class="mood-select-btn p-3 rounded-2xl bg-card-bg border border-gray-200 text-2xl flex flex-col items-center justify-center transition-all" data-mood="3">
+              <span>😐</span>
+              <span class="text-[10px] text-gray-500 mt-1">Okay</span>
+            </button>
+            <button type="button" class="mood-select-btn p-3 rounded-2xl bg-card-bg border border-gray-200 text-2xl flex flex-col items-center justify-center transition-all active ring-2 ring-burgundy" data-mood="4">
+              <span>🙂</span>
+              <span class="text-[10px] text-gray-500 mt-1 font-bold">Good</span>
+            </button>
+            <button type="button" class="mood-select-btn p-3 rounded-2xl bg-card-bg border border-gray-200 text-2xl flex flex-col items-center justify-center transition-all" data-mood="5">
+              <span>😄</span>
+              <span class="text-[10px] text-gray-500 mt-1">Great</span>
+            </button>
+          </div>
+          <input type="hidden" id="inputMoodVal" value="4">
+          <input type="text" id="inputMoodNote" placeholder="Optional one-line reflection (e.g. energized after morning coffee)" class="w-full mt-2 p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none">
+        </div>
+
+        <!-- 2. Sleep Hours (Slider 0-12, step 0.5) -->
+        <div>
+          <div class="flex justify-between items-center text-xs font-bold text-gray-700 mb-1">
+            <span>Sleep Duration</span>
+            <span id="displaySleepVal" class="text-burgundy font-extrabold text-sm">7.5 h</span>
+          </div>
+          <input type="range" id="inputSleep" min="0" max="12" step="0.5" value="7.5" class="w-full accent-burgundy cursor-pointer">
+          <div class="flex justify-between text-[10px] text-gray-400 mt-0.5">
+            <span>0h</span>
+            <span>Target: 7.0h+</span>
+            <span>12h</span>
+          </div>
+        </div>
+
+        <!-- 3. Hydration (Water Stepper +/- default 8) -->
+        <div>
+          <div class="flex justify-between items-center text-xs font-bold text-gray-700 mb-1.5">
+            <span>Hydration (Glasses)</span>
+            <span class="text-xs text-gray-400">Target: 8 glasses</span>
+          </div>
+          <div class="flex items-center space-x-3 bg-card-bg p-2 rounded-2xl border border-gray-200">
+            <button type="button" id="waterMinusBtn" class="w-10 h-10 rounded-xl bg-white border border-gray-300 font-bold text-lg flex items-center justify-center shadow-xs active:scale-95">
+              -
+            </button>
+            <div class="flex-1 text-center">
+              <span id="displayWaterVal" class="text-2xl font-heading font-extrabold text-gray-900">6</span>
+              <span class="text-xs text-gray-400 ml-1">/ 8</span>
+            </div>
+            <button type="button" id="waterPlusBtn" class="w-10 h-10 rounded-xl bg-white border border-gray-300 font-bold text-lg flex items-center justify-center shadow-xs active:scale-95">
+              +
+            </button>
+          </div>
+          <input type="hidden" id="inputWater" value="6">
+        </div>
+
+        <!-- 4. Activity Minutes & Type Chip -->
+        <div>
+          <div class="flex justify-between items-center text-xs font-bold text-gray-700 mb-1.5">
+            <span>Active Movement (Minutes)</span>
+            <span class="text-xs text-gray-400">Goal: 20m+</span>
+          </div>
+          <input type="number" id="inputActivityMinutes" min="0" max="180" value="30" class="w-full p-2.5 rounded-xl border border-gray-200 text-sm font-semibold focus:ring-2 focus:ring-burgundy outline-none">
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" class="activity-type-chip px-3 py-1 rounded-xl text-xs font-medium border border-gray-200 bg-burgundy text-white transition-all" data-type="walk">Walk 🚶‍♀️</button>
+            <button type="button" class="activity-type-chip px-3 py-1 rounded-xl text-xs font-medium border border-gray-200 bg-white text-gray-700 transition-all" data-type="gym">Gym 🏋️‍♀️</button>
+            <button type="button" class="activity-type-chip px-3 py-1 rounded-xl text-xs font-medium border border-gray-200 bg-white text-gray-700 transition-all" data-type="yoga">Yoga 🧘‍♀️</button>
+            <button type="button" class="activity-type-chip px-3 py-1 rounded-xl text-xs font-medium border border-gray-200 bg-white text-gray-700 transition-all" data-type="sport">Sport 🏸</button>
+            <button type="button" class="activity-type-chip px-3 py-1 rounded-xl text-xs font-medium border border-gray-200 bg-white text-gray-700 transition-all" data-type="other">Other ✨</button>
+          </div>
+          <input type="hidden" id="inputActivityType" value="walk">
+        </div>
+
+        <!-- 5. Symptom Journal (Optional chips) -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">Symptoms Journal (Optional)</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="symptom-tag-chip px-2.5 py-1 rounded-xl text-xs border border-gray-200 bg-white text-gray-600 transition-all" data-symptom="headache">Headache</button>
+            <button type="button" class="symptom-tag-chip px-2.5 py-1 rounded-xl text-xs border border-gray-200 bg-white text-gray-600 transition-all" data-symptom="fatigue">Fatigue</button>
+            <button type="button" class="symptom-tag-chip px-2.5 py-1 rounded-xl text-xs border border-gray-200 bg-white text-gray-600 transition-all" data-symptom="cramps">Cramps</button>
+            <button type="button" class="symptom-tag-chip px-2.5 py-1 rounded-xl text-xs border border-gray-200 bg-white text-gray-600 transition-all" data-symptom="nausea">Nausea</button>
+            <button type="button" class="symptom-tag-chip px-2.5 py-1 rounded-xl text-xs border border-gray-200 bg-white text-gray-600 transition-all" data-symptom="stress">Stress</button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-burgundy hover:bg-burgundy-dark text-white font-heading font-bold text-sm shadow-md transition-all">
+          Save Daily Check-in ✨
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LEVEL UP MOMENT (Screen 2 from Pitch Deck!) -->
+  <div id="levelUpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl relative animate-in zoom-in-95 border-2 border-gold">
+      
+      <span class="text-xs uppercase font-extrabold text-gold tracking-widest block">Milestone Unlocked!</span>
+      <h2 class="font-heading font-extrabold text-3xl text-burgundy mt-1">Level up!</h2>
+
+      <!-- Twin in new stage (Flyer) -->
+      <div id="levelUpTwinSlot" class="my-4 flex justify-center items-center">
+        <!-- SVG rendered here -->
+      </div>
+
+      <h3 id="levelUpStageName" class="font-heading font-extrabold text-2xl text-gray-900">
+        Flyer
+      </h3>
+
+      <p id="levelUpScoreLine" class="text-sm font-semibold text-gray-600 mt-1">
+        Score 68 · 7 days logged
+      </p>
+
+      <p class="text-xs text-gray-500 mt-2 px-4 leading-relaxed">
+        Your consistent habit tracking gave your Health Twin full soaring wings! Celebrate your win with friends.
+      </p>
+
+      <div class="mt-6 space-y-2">
+        <button id="levelUpShareBtn" class="w-full py-3.5 rounded-2xl bg-burgundy hover:bg-burgundy-dark text-white font-heading font-bold text-sm shadow-md transition-all">
+          Share this win 🎉
+        </button>
+        <button id="closeLevelUpModalBtn" class="w-full py-2.5 text-xs font-semibold text-gray-400 hover:text-gray-600">
+          Dismiss for now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SHARE A WIN (Screen 4 from Pitch Deck!) -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+        <h3 class="font-heading font-extrabold text-lg text-gray-900">Share a win</h3>
+        <button id="closeShareModalBtn" class="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+      </div>
+
+      <!-- Preview of Achievement Card (No raw health data!) -->
+      <div class="bg-card-bg rounded-2xl p-4 border border-[#ece8e3] flex items-center justify-between shadow-xs">
+        <div>
+          <span class="text-[10px] font-bold text-gold uppercase tracking-wider">Stealth Achievement</span>
+          <h4 id="shareCardTitle" class="font-heading font-extrabold text-base text-burgundy mt-0.5">7-day streak</h4>
+          <span id="shareCardStage" class="text-xs font-semibold text-gray-700 block mt-1">Stage 3 · Flyer</span>
+        </div>
+        <div id="shareCardTwinPreview" class="w-16 h-16 flex items-center justify-center">
+          <!-- Twin SVG -->
+        </div>
+      </div>
+
+      <!-- Selective Audience Picker -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-gray-700">Visible to</label>
+        <div class="space-y-1.5 text-xs">
+          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
+            <input type="radio" name="shareAudience" value="Only me" class="accent-burgundy">
+            <span class="font-medium text-gray-800">Only me (Private milestone)</span>
+          </label>
+          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl border border-burgundy/40 bg-burgundy/5 cursor-pointer">
+            <input type="radio" name="shareAudience" value="Close friends" checked class="accent-burgundy">
+            <span class="font-bold text-burgundy">Close friends (Recommended)</span>
+          </label>
+          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
+            <input type="radio" name="shareAudience" value="All friends" class="accent-burgundy">
+            <span class="font-medium text-gray-800">All friends in Gather</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Privacy Reassurance (Deck requirement) -->
+      <div class="bg-gray-50 p-2.5 rounded-xl flex items-center space-x-2 border border-gray-200">
+        <span class="text-sm">🔒</span>
+        <span class="text-xs text-gray-600 font-medium">Health data stays private. Raw mood, sleep, symptoms and cycle logs are never exposed.</span>
+      </div>
+
+      <button id="publishShareBtn" class="w-full py-3 rounded-2xl bg-burgundy hover:bg-burgundy-dark text-white font-heading font-bold text-sm shadow-md transition-all">
+        Post to Feed
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 4: AI WEEKLY SUMMARY (Screen 3 from Pitch Deck!) -->
+  <div id="aiSummaryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+        <div class="flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+          <h3 class="font-heading font-extrabold text-lg text-gray-900">Weekly summary</h3>
+        </div>
+        <button id="closeAISummaryModalBtn" class="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+      </div>
+
+      <!-- Loading State with Step-by-Step Guardrail Feedback -->
+      <div id="aiSummaryLoadingState" class="py-8 text-center space-y-4">
+        <div class="w-14 h-14 border-4 border-burgundy/20 border-t-burgundy rounded-full animate-spin mx-auto"></div>
+        <div>
+          <h4 class="font-heading font-bold text-sm text-gray-900">Generating AI Weekly Summary</h4>
+          <p id="aiLoadingStepText" class="text-xs text-gray-500 mt-1">Gathering last 7 days of Pulse logs...</p>
+        </div>
+        <div class="w-48 h-2 bg-gray-100 rounded-full mx-auto overflow-hidden">
+          <div id="aiLoadingProgressBar" class="h-full bg-gold transition-all duration-300" style="width: 25%;"></div>
+        </div>
+      </div>
+
+      <!-- Generated AI Content -->
+      <div id="aiSummaryContentState" class="hidden pt-4 space-y-4">
+        
+        <!-- Headline -->
+        <div class="p-3.5 bg-burgundy/5 rounded-2xl border border-burgundy/15">
+          <span class="text-[10px] font-bold text-burgundy uppercase tracking-wider block">Key Finding</span>
+          <p id="aiHeadlineText" class="font-heading font-bold text-base text-burgundy mt-0.5">
+            "You felt best on days you slept 7+ hours."
+          </p>
+        </div>
+
+        <!-- Highlights -->
+        <div>
+          <h4 class="font-heading font-bold text-xs text-gray-700 uppercase tracking-wider mb-2">Weekly Highlights</h4>
+          <ul id="aiHighlightsList" class="space-y-2">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+
+        <!-- Patterns -->
+        <div>
+          <h4 class="font-heading font-bold text-xs text-gray-700 uppercase tracking-wider mb-2">Observed Patterns</h4>
+          <ul id="aiPatternsList" class="space-y-2">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+
+        <!-- Gentle Suggestion Tip Box (Deck Screen 3) -->
+        <div class="p-3.5 bg-gold/15 rounded-2xl border border-gold/30 flex items-start space-x-2.5">
+          <span class="text-lg leading-none">💡</span>
+          <div>
+            <span class="text-xs font-bold text-yellow-900 block">Habit Micro-Tip</span>
+            <p id="aiGentleTipText" class="text-xs text-yellow-950 mt-0.5 leading-relaxed">
+              Tip: Add a short walk in the afternoon to refresh focus.
+            </p>
+          </div>
+        </div>
+
+        <!-- Mandatory Disclaimer (Section 5.6 & 11) -->
+        <div class="pt-3 border-t border-gray-100 flex items-start space-x-2">
+          <span class="text-xs text-gray-400">ℹ️</span>
+          <p id="aiDisclaimerText" class="text-[10px] text-gray-400 leading-normal">
+            Stealth offers wellness observations, not medical diagnoses. Talk to a doctor for medical concerns.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: 3-MINUTE HACKATHON PITCH SCRIPT ASSISTANT (For user during live demo!) -->
+  <div id="pitchScriptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+        <div>
+          <span class="text-xs font-bold text-burgundy uppercase tracking-wider">HEXWARTZ Pitch Coach</span>
+          <h3 class="font-heading font-extrabold text-lg text-gray-900">3-Minute Demo Script (Top to Bottom)</h3>
+        </div>
+        <button id="closePitchScriptModalBtn" class="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs leading-relaxed">
+        <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+          <span class="font-bold text-burgundy block mb-0.5">⏱️ 0:00 - 0:20 | The Hook</span>
+          <p class="text-gray-700 italic">"Good morning judges! Health apps today give you overwhelming numbers and reminders. Social media gives you entertainment. Nobody makes wellness feel fun and supportive. That's why we built <strong>Stealth: Connect. Share. Care.</strong> Health apps give you charts; we give you a living Health Twin."</p>
+        </div>
+
+        <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+          <span class="font-bold text-burgundy block mb-0.5">⏱️ 0:20 - 1:00 | Pulse Daily Check-in</span>
+          <p class="text-gray-700">"Meet Aanya, a 21-year-old student. Notice her Health Twin is in Stage 2 (Fledgling). Let's log today's check-in: Mood Great, Sleep 7.5h, Water 6 glasses, Activity 30m. Tap Save."</p>
+        </div>
+
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+          <span class="font-bold text-amber-900 block mb-0.5">⏱️ 1:00 - 1:30 | The Live Evolution ("Level up!")</span>
+          <p class="text-amber-900">"Boom! The moment today is logged, Aanya's consistency crosses 7 days, score jumps to 68, and her Twin evolves to <strong>Flyer</strong> with majestic wings! This turns invisible wellness habits into an emotional milestone."</p>
+        </div>
+
+        <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+          <span class="font-bold text-burgundy block mb-0.5">⏱️ 1:30 - 2:00 | AI Weekly Summary</span>
+          <p class="text-gray-700">"Now we tap 'Generate summary'. Our AI synthesizes her 7-day Pulse logs under clinical safety guardrails. Notice the insight: <em>'You felt best on days you slept 7+ hours.'</em> Plus, mandatory medical disclaimers are always enforced."</p>
+        </div>
+
+        <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+          <span class="font-bold text-emerald-900 block mb-0.5">⏱️ 2:00 - 2:30 | Selective Sharing & Privacy</span>
+          <p class="text-emerald-900">"We share her 7-day streak card to 'Close friends'. Look at our privacy vault: only the achievement badge is public. Raw sleep, moods, and Bloom women's cycle data are strictly private and never shared."</p>
+        </div>
+
+        <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+          <span class="font-bold text-burgundy block mb-0.5">⏱️ 2:30 - 3:00 | Ecosystem Vision & Close</span>
+          <p class="text-gray-700">"Flip over to our roadmap: Gather social feeds, Whisper disappearing messages, and Haven peer communities. Stealth makes wellness a journey, not a chore. Thank you!"</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: CREATE WELLNESS POST MODAL (Gather) -->
+  <div id="gatherCreatePostModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4 animate-in zoom-in-95">
+      <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+        <div class="flex items-center space-x-1.5">
+          <span class="text-sm">✏️</span>
+          <h3 class="font-heading font-extrabold text-base text-gray-900">Share with Friends</h3>
+        </div>
+        <button onclick="window.gatherSocialEngine.closeCreatePostModal()" class="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+      </div>
+
+      <form onsubmit="window.gatherSocialEngine.submitNewPost(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Wellness Reflection</label>
+          <textarea id="inputGatherCaption" rows="3" placeholder="Share a win, habit thought, or encouragement for your friends..." required 
+                    class="w-full p-3 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Milestone Badge Title</label>
+          <input type="text" id="inputGatherBadge" placeholder="e.g. 7-Day Consistency Streak 🔥" value="7-Day Check-in Streak 🔥" 
+                 class="w-full p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Circle Topic</label>
+          <select id="selectGatherTopic" class="w-full p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none">
+            <option value="streak">🔥 Streak & Consistency</option>
+            <option value="water">💧 Hydration Win</option>
+            <option value="twin">🐣 Twin Milestone</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Audience</label>
+          <div class="flex space-x-2 text-xs">
+            <label class="flex items-center space-x-1.5 p-2 rounded-xl border border-burgundy/40 bg-burgundy/5 flex-1 cursor-pointer">
+              <input type="radio" name="gatherAudience" value="Close friends" checked class="accent-burgundy">
+              <span class="font-bold text-burgundy text-[11px]">Close friends</span>
+            </label>
+            <label class="flex items-center space-x-1.5 p-2 rounded-xl border border-gray-200 flex-1 cursor-pointer hover:bg-gray-50">
+              <input type="radio" name="gatherAudience" value="All friends" class="accent-burgundy">
+              <span class="font-medium text-gray-700 text-[11px]">All friends</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-2xl bg-burgundy hover:bg-burgundy-dark text-white font-heading font-bold text-xs shadow-md transition-all">
+          Post to Gather ✨
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 7: 24h STORY VIEWER MODAL (Instagram-style) -->
+  <div id="storyViewerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
+    <div class="relative w-full max-w-sm h-[520px] rounded-3xl overflow-hidden shadow-2xl flex flex-col justify-between p-5 text-white" id="storyViewerCard">
+      
+      <!-- Progress Bar at top -->
+      <div class="absolute top-3 left-4 right-4 h-1.5 bg-white/30 rounded-full overflow-hidden">
+        <div id="storyProgressBar" class="h-full bg-white rounded-full story-progress-bar" style="width: 0%;"></div>
+      </div>
+
+      <!-- Story Header -->
+      <div class="flex items-center justify-between pt-3">
+        <div class="flex items-center space-x-2.5">
+          <div id="storyViewerAvatar" class="w-9 h-9 rounded-full bg-white/20 border-2 border-white flex items-center justify-center font-bold text-sm">
+            M
+          </div>
+          <div>
+            <h4 id="storyViewerAuthor" class="font-bold text-xs leading-tight">Maya Sharma</h4>
+            <span id="storyViewerTime" class="text-[10px] text-white/70">2h ago</span>
+          </div>
+        </div>
+        <button onclick="window.gatherSocialEngine.closeStoryViewer()" class="w-8 h-8 rounded-full bg-black/40 flex items-center justify-center text-sm hover:bg-black/60">
+          ✕
+        </button>
+      </div>
+
+      <!-- Story Body -->
+      <div class="my-auto text-center space-y-4 px-3">
+        <span id="storyViewerBadge" class="inline-block px-3 py-1 bg-white/20 backdrop-blur-xs rounded-full text-xs font-extrabold uppercase tracking-wider border border-white/30">
+          💧 Hydration Streak
+        </span>
+        <p id="storyViewerText" class="font-heading font-extrabold text-xl leading-snug">
+          8 glasses down! Hydration buddy goal crushed today with Aanya ✨
+        </p>
+        <p id="storyViewerQuote" class="text-xs text-white/80 italic font-light">
+          "Small daily habits compound into lifelong vitality."
+        </p>
+      </div>
+
+      <!-- Interactive Quick Emoji Reactions Bar -->
+      <div class="space-y-2">
+        <div class="flex justify-around items-center bg-black/30 backdrop-blur-xs p-2 rounded-2xl border border-white/20">
+          <button onclick="window.gatherSocialEngine.reactToStory('🔥')" class="text-2xl hover:scale-125 transition-transform">🔥</button>
+          <button onclick="window.gatherSocialEngine.reactToStory('❤️')" class="text-2xl hover:scale-125 transition-transform">❤️</button>
+          <button onclick="window.gatherSocialEngine.reactToStory('💧')" class="text-2xl hover:scale-125 transition-transform">💧</button>
+          <button onclick="window.gatherSocialEngine.reactToStory('👏')" class="text-2xl hover:scale-125 transition-transform">👏</button>
+          <button onclick="window.gatherSocialEngine.reactToStory('🌿')" class="text-2xl hover:scale-125 transition-transform">🌿</button>
+        </div>
+        <div class="flex justify-between text-[11px] text-white/60 px-1">
+          <button onclick="window.gatherSocialEngine.prevStory()">‹ Previous</button>
+          <button onclick="window.gatherSocialEngine.nextStory()">Next ›</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL 8: FRIEND PROFILE & WELLNESS NUDGE MODAL -->
+  <div id="friendProfileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative text-center space-y-4">
+      <button onclick="window.gatherSocialEngine.closeFriendProfile()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-sm">✕</button>
+
+      <!-- Friend Avatar & Bio -->
+      <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-burgundy to-rose text-white text-2xl font-bold flex items-center justify-center mx-auto shadow-md border-2 border-white">
+        <span id="friendProfileAvatar">M</span>
+      </div>
+
+      <div>
+        <h3 id="friendProfileName" class="font-heading font-extrabold text-lg text-gray-900 leading-tight">Maya Sharma</h3>
+        <span id="friendProfileHandle" class="text-xs text-gray-400 font-medium">@maya_sharma</span>
+        <p id="friendProfileBio" class="text-xs text-gray-600 mt-1.5 leading-relaxed px-2">
+          College sophomore · Hydration pal & yoga enthusiast · Making wellness social ✨
+        </p>
+      </div>
+
+      <!-- Friend's Health Twin in SVG -->
+      <div class="bg-card-bg p-3.5 rounded-2xl border border-gray-200">
+        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Maya's Health Twin</span>
+        <div id="friendProfileTwinSlot" class="flex justify-center items-center my-1">
+          <!-- SVG rendered here -->
+        </div>
+        <div class="flex justify-around items-center mt-2 text-xs">
+          <div>
+            <span class="text-gray-400 block text-[10px]">Current Stage</span>
+            <span id="friendProfileStage" class="font-bold text-burgundy">Stage 2 · Fledgling</span>
+          </div>
+          <div class="h-6 w-px bg-gray-200"></div>
+          <div>
+            <span class="text-gray-400 block text-[10px]">Streak</span>
+            <span id="friendProfileStreak" class="font-bold text-orange-600">🔥 8 days</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Send Wellness Nudge -->
+      <div class="space-y-2 pt-1 text-xs">
+        <span class="font-bold text-gray-700 block">Send Wellness Nudge</span>
+        <div class="flex space-x-2">
+          <button id="btnNudgeWater" class="flex-1 py-2 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold border border-blue-200 transition-all">
+            💧 Hydration Nudge
+          </button>
+          <button id="btnNudgeStreak" class="flex-1 py-2 rounded-xl bg-orange-50 text-orange-700 hover:bg-orange-100 font-bold border border-orange-200 transition-all">
+            ✋ Streak High-Five
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPTS -->
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/twin.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/bloom-pictorial.js"></script>
+  <script src="js/gather-social.js"></script>
+  <script src="js/ai-summary.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

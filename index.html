@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Strealth — Social Wellness & Health Twin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%237A1F3D'/%3E%3Ccircle cx='60' cy='43' r='8' fill='%23E8B030'/%3E%3Cpath d='M22 30 C34 45 48 56 60 88 C45 77 32 63 24 44 Z' fill='%23E8B030'/%3E%3Cpath d='M98 30 C86 45 72 56 60 88 C75 77 88 63 96 44 Z' fill='%23D9778A'/%3E%3C/svg%3E">
+  
+  <!-- Tailwind CSS v2 (Local - No Internet Required) -->
+  <link rel="stylesheet" href="vendor/tailwind.min.css">
+
+  <!-- Chart.js (Local - No Internet Required) -->
+  <script src="vendor/chart.min.js"></script>
+
+  <!-- Custom Stylesheet + Color Utilities -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="vendor/custom-utilities.css">
+</head>
+<body style="background-color:#f0ede8;color:#222222;min-height:100vh;">
+
+  <!-- TOP PRESENTATION HELPER BAR (For judges & live hackathon pitch) -->
+  <div class="presentation-bar w-full py-2 px-4 shadow-sm text-xs flex items-center justify-between z-30 sticky top-0">
+    <div class="flex items-center space-x-2">
+      <svg class="w-6 h-6 rounded-md shadow-xs flex-shrink-0" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="STREALTh Logo">
+        <rect width="120" height="120" rx="28" fill="#531026" stroke="#E8B030" stroke-width="4"/>
+        <circle cx="60" cy="43" r="8" fill="#E8B030"/>
+        <path d="M24 32 C36 46 48 58 60 88 C45 78 33 64 26 46 Z" fill="#E8B030"/>
+        <path d="M96 32 C84 46 72 58 60 88 C75 78 87 64 94 46 Z" fill="#D9778A"/>
+      </svg>
+      <span class="font-heading font-extrabold tracking-wide text-sm">STREALTh</span>
+      <span class="hidden sm:inline text-white/75">| Connect. Share. Care.</span>
+    </div>
+    <div class="flex items-center space-x-2">
+      <button id="headerAuthBtn" onclick="window.strealthAuth.openProfileOrAuth()" class="bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 rounded-md font-bold transition-all shadow-xs flex items-center gap-1.5" title="Account & Login">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span id="headerAccountChipText">Login</span>
+      </button>
+      <button id="toggleDeviceFrameBtn" class="hidden md:inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white px-2.5 py-1 rounded-md transition-all">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        <span>Expanded View</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER (Styled as mobile phone frame for presentation) -->
+  <div class="mobile-device-container">
+
+    <!-- TOP HEADER -->
+    <header class="bg-white border-b border-gray-100 px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="window.strealthAuth ? window.strealthAuth.openProfileOrAuth() : window.switchView('home')" title="My Profile & Account">
+        <div id="headerUserAvatar" class="w-10 h-10 rounded-full bg-burgundy/10 border border-burgundy/20 flex items-center justify-center font-bold text-burgundy text-base">
+          S
+        </div>
+        <div>
+          <h2 id="userGreetingName" class="font-bold text-sm text-gray-900 leading-tight">Welcome to STREALTh</h2>
+          <div class="flex items-center space-x-1.5 mt-0.5">
+            <span class="w-2 h-2 rounded-full bg-green-500"></span>
+            <span id="headerStageBadge" class="text-xs text-gray-500 font-medium">Fledgling</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <button data-view-target="privacy" class="p-2 text-gray-400 hover:text-burgundy transition-colors" title="Settings & Privacy Vault">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+        </button>
+        <button onclick="window.strealthShowMoreMenu()" class="p-2 text-gray-400 hover:text-burgundy transition-colors" title="Quick Features Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT VIEWS WRAPPER -->
+    <main class="flex-1 pb-24 overflow-y-auto">
+
+      <!-- ========================================== -->
+      <!-- VIEW 2: DAILY CHECK-IN & UNIFIED TWIN      -->
+      <!-- ========================================== -->
+      <section id="view-home" class="app-view hidden p-5 space-y-4">
+
+        <!-- HERO TWIN CARD (Unified Living Health Twin + Twin AI Trigger) -->
+        <div class="bg-gradient-to-b from-[#faf8f6] to-white rounded-3xl p-5 border border-[#ece8e3] text-center shadow-xs relative overflow-hidden">
+          
+          <!-- Speech Bubble -->
+          <div class="speech-bubble inline-block max-w-[280px] px-4 py-2.5 rounded-2xl mb-2 text-xs font-medium text-gray-700">
+            <span id="homeTwinSpeech">I feel great today!</span>
+          </div>
+
+          <!-- Twin Interactive Avatar (Same avatar powers Twin AI chat) -->
+          <div id="homeTwinHero" class="flex justify-center items-center my-1 cursor-pointer transition-transform hover:scale-105" data-view-target="aihealth" title="Tap to talk with your Twin AI">
+            <!-- Inline SVG rendered by twin.js -->
+          </div>
+
+          <div class="mt-2 flex items-center justify-center flex-wrap gap-2">
+            <span id="homeTwinStageName" class="text-xs font-bold text-burgundy bg-burgundy/10 px-3 py-1 rounded-full">
+              Stage 2 · Fledgling
+            </span>
+            <button data-view-target="aihealth" class="text-xs font-bold text-burgundy hover:underline">
+              💬 Talk to Twin AI &rarr;
+            </button>
+            <button data-view-target="twin" class="text-xs text-gray-400 hover:text-burgundy underline">
+              Stats &rarr;
+            </button>
+          </div>
+
+          <!-- Quick Daily Checkin CTA -->
+          <div class="mt-5">
+            <button id="homeDailyCheckinBtn" class="w-full py-3.5 px-4 rounded-xl font-heading font-bold text-sm shadow-sm transition-all btn-gold flex items-center justify-center space-x-2">
+              <span>Daily check-in</span>
+              <span class="bg-black/10 px-2 py-0.5 rounded-full text-xs font-semibold">🎤 Voice & Form</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ======================================================== -->
+        <!-- SOCIAL LAYER: FRIENDS' HEALTH WINS & INSTANT CHEERS -->
+        <!-- ======================================================== -->
+        <div class="bg-white rounded-3xl p-4 border border-gray-100 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-1.5">
+              <span class="text-sm">👥</span>
+              <h3 class="font-heading font-extrabold text-sm text-gray-900">Friends' Live Health Wins</h3>
+            </div>
+            <button onclick="window.switchView('social')" class="text-xs text-burgundy font-bold hover:underline flex items-center space-x-0.5">
+              <span>Gather Feed</span>
+              <span>&rarr;</span>
+            </button>
+          </div>
+
+          <!-- Friend Win 1 -->
+          <div class="p-2.5 rounded-2xl bg-card-bg border border-gray-100 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                M
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center space-x-1">
+                  <span class="text-xs font-bold text-gray-900 truncate">Maya Sharma</span>
+                </div>
+                <p class="text-[11px] text-gray-500 truncate">Crushed 8 glasses of water! 💧</p>
+              </div>
+            </div>
+            <button id="cheerBtn1" onclick="this.innerHTML='Cheered! 🎉'; this.classList.remove('bg-rose/10','text-rose'); this.classList.add('bg-emerald-50','text-emerald-700'); window.stealthStore && window.stealthStore.addXP && window.stealthStore.addXP(5);" class="px-2.5 py-1 rounded-xl bg-rose/10 hover:bg-rose/20 text-rose font-bold text-[11px] transition-all flex-shrink-0 active:scale-95">
+              👏 Cheer
+            </button>
+          </div>
+
+          <!-- Friend Win 2 -->
+          <div class="p-2.5 rounded-2xl bg-card-bg border border-gray-100 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                R
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center space-x-1">
+                  <span class="text-xs font-bold text-gray-900 truncate">Rohan Verma</span>
+                </div>
+                <p class="text-[11px] text-gray-500 truncate">Completed 5K morning jog! 👟</p>
+              </div>
+            </div>
+            <button id="cheerBtn2" onclick="this.innerHTML='High-Five! 🔥'; this.classList.remove('bg-orange-50','text-orange-600'); this.classList.add('bg-emerald-50','text-emerald-700'); window.stealthStore && window.stealthStore.addXP && window.stealthStore.addXP(5);" class="px-2.5 py-1 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 font-bold text-[11px] transition-all flex-shrink-0 active:scale-95">
+              ✋ High-Five
+            </button>
+          </div>
+
+          <!-- Friend Win 3 -->
+          <div class="p-2.5 rounded-2xl bg-card-bg border border-gray-100 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                P
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center space-x-1">
+                  <span class="text-xs font-bold text-gray-900 truncate">Priya Patel</span>
+                </div>
+                <p class="text-[11px] text-gray-500 truncate">Logged 30m evening yoga 🧘‍♀️</p>
+              </div>
+            </div>
+            <button id="cheerBtn3" onclick="this.innerHTML='Loved! ❤️'; this.classList.remove('bg-purple-50','text-purple-700'); this.classList.add('bg-emerald-50','text-emerald-700'); window.stealthStore && window.stealthStore.addXP && window.stealthStore.addXP(5);" class="px-2.5 py-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-[11px] transition-all flex-shrink-0 active:scale-95">
+              ❤️ Love
+            </button>
+          </div>
+        </div>
+
+        <!-- TODAY'S METRICS SNAPSHOT -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Mood Box -->
+          <div class="bg-card-bg p-3.5 rounded-2xl border border-[#ece8e3]">
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Today's Mood</span>
+            <div id="homeTodayMood" class="text-sm font-bold text-gray-900 mt-1 flex items-center space-x-1">
+              <span>🙂 Good</span>
+            </div>
+            <div class="text-[11px] text-gray-400 mt-1">Emoji & reflection</div>
+          </div>
+
+          <!-- Sleep Box -->
+          <div class="bg-card-bg p-3.5 rounded-2xl border border-[#ece8e3]">
+            <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Sleep Rest</span>
+            <div id="homeTodaySleep" class="text-sm font-bold text-burgundy mt-1">
+              7.5 hrs
+            </div>
+            <div class="text-[11px] text-emerald-600 mt-1">✨ Target 7h met</div>
+          </div>
+
+          <!-- Hydration Bar (Full Width) -->
+          <div class="col-span-2 bg-card-bg p-4 rounded-2xl border border-[#ece8e3]">
+            <div class="flex items-center justify-between text-xs font-bold mb-2">
+              <span id="homeTodayWater" class="text-gray-800">Water 5 / 8 glasses</span>
+              <span class="text-gold-dark font-extrabold">62%</span>
+            </div>
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-gray-200">
+              <div id="homeTodayWaterProgress" class="h-full bg-gold transition-all duration-500 rounded-full" style="width: 62%;"></div>
+            </div>
+            <div class="flex justify-between items-center mt-2 text-[11px] text-gray-400">
+              <span>Goal: 8 glasses daily</span>
+              <span>💧 Drink 3 more to hit target</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI WEEKLY SUMMARY BANNER (Screen 3 Deck Hook) -->
+        <div class="bg-gradient-to-r from-burgundy to-burgundy-dark rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
+          <div class="flex items-start justify-between">
+            <div class="max-w-[240px]">
+              <div class="flex items-center space-x-1.5 text-gold text-xs font-bold mb-1">
+                <span>✦</span>
+                <span class="uppercase tracking-wider">AI Intelligence</span>
+              </div>
+              <h3 class="font-heading font-bold text-base leading-tight">Weekly Wellness Summary</h3>
+              <p class="text-xs text-white/80 mt-1 leading-relaxed">
+                Synthesized from your 7-day Pulse logs with strict non-diagnostic clinical guardrails.
+              </p>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-xl">
+              ✨
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between">
+            <span class="text-[11px] text-white/70">Bloom women's health kept private 🔒</span>
+            <button id="generateAISummaryBtn" class="bg-gold hover:bg-gold-light text-gray-900 font-bold text-xs px-3.5 py-2 rounded-xl transition-all shadow-xs">
+              Generate summary
+            </button>
+          </div>
+        </div>
+
+        <!-- 7-DAY WELLNESS DASHBOARD CHARTS (Section 5.3) -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-heading font-bold text-base text-gray-900">7-Day Trends</h3>
+              <p class="text-xs text-gray-500">Your habit patterns over the past week</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-gray-400">Weekly Score</span>
+              <div class="font-heading font-extrabold text-xl text-burgundy leading-none">
+                <span id="homeWellnessScore">62</span><span class="text-xs font-normal text-gray-400">/100</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 1: Mood Trend -->
+          <div class="pt-2">
+            <div class="flex justify-between items-center mb-1 text-xs">
+              <span class="font-semibold text-gray-700">Mood Correlation</span>
+              <span class="text-[11px] text-gray-400">1 (Low) to 5 (Great)</span>
+            </div>
+            <div class="h-32 w-full">
+              <canvas id="chartMood"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Sleep Hours -->
+          <div class="pt-3 border-t border-gray-100">
+            <div class="flex justify-between items-center mb-1 text-xs">
+              <span class="font-semibold text-gray-700">Sleep Duration (hrs)</span>
+              <span class="text-[11px] text-emerald-600 font-medium">Target 7.0h</span>
+            </div>
+            <div class="h-28 w-full">
+              <canvas id="chartSleep"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Hydration -->
+          <div class="pt-3 border-t border-gray-100">
+            <div class="flex justify-between items-center mb-1 text-xs">
+              <span class="font-semibold text-gray-700">Hydration (Glasses)</span>
+              <span class="text-[11px] text-gold-dark font-medium">Target 8 glasses</span>
+            </div>
+            <div class="h-28 w-full">
+              <canvas id="chartWater"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: Physical Activity -->
+          <div class="pt-3 border-t border-gray-100">
+            <div class="flex justify-between items-center mb-1 text-xs">
+              <span class="font-semibold text-gray-700">Activity (Minutes)</span>
+              <span class="text-[11px] text-rose font-medium">Goal 20m/day</span>
+            </div>
+            <div class="h-28 w-full">
+              <canvas id="chartActivity"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT 7-DAY LOG HISTORY -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h4 class="font-heading font-bold text-sm text-gray-900">Recent Check-in Logs</h4>
+            <span class="text-xs text-gray-400">Past 7 days</span>
+          </div>
+          <div id="pulseHistoryList" class="space-y-2">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 2: BLOOM (Women's Wellness - Pictorial Edition) -->
+      <!-- ========================================== -->
+      <section id="view-bloom" class="app-view hidden p-5 space-y-5">
+        
+        <!-- Bloom Header Banner -->
+        <div class="bg-gradient-to-r from-[#fdedf0] via-[#fff4f6] to-[#f8edeb] rounded-3xl p-5 border border-rose/30 shadow-xs relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center space-x-1.5 text-rose text-xs font-bold mb-0.5">
+                <span>🌸</span>
+                <span class="uppercase tracking-wider">Module: Bloom</span>
+              </div>
+              <h2 class="font-heading font-extrabold text-xl text-burgundy">Women's Wellness</h2>
+              <p class="text-xs text-gray-600 mt-1 max-w-[260px] leading-relaxed">
+                Personalized cycle wheel, hormonal rhythm, PCOS care & women-only space.
+              </p>
+            </div>
+            <div class="flex flex-col items-end gap-1.5">
+              <div class="text-3xl">🌺</div>
+              <button type="button" id="bloomEditCycleBtn" onclick="window.openBloomOnboardingEdit()" style="display:none;background:#ffffff;color:#7a1f3d;border:1px solid #f0cfd9;border-radius:999px;padding:5px 11px;font-size:10px;font-weight:800;cursor:pointer;align-items:center;gap:4px;">
+                <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span>Edit Cycle</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Non-negotiable Medical Disclaimer (Section 5.4 & 11) -->
+          <div class="mt-4 bg-white/90 backdrop-blur-xs rounded-xl p-2.5 border border-rose/30 flex items-start space-x-2 shadow-xs">
+            <span class="text-rose text-sm leading-none mt-0.5">🛡️</span>
+            <p class="text-[11px] text-gray-600 leading-snug">
+              <strong>Medical Disclaimer:</strong> Strealth offers wellness observations, not medical diagnoses. Talk to a doctor for medical concerns.
+            </p>
+          </div>
+        </div>
+
+        <!-- 1. MALE PROFILE GUARD (Blocks all period/cycle & sisterhood data for male logins) -->
+        <div id="bloomMaleGuard" style="display:none;background:#ffffff;border:1.5px solid #eadfe3;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 8px 22px rgba(92,20,44,0.06);">
+          <div style="width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#5c142c,#9c2950);color:#ffffff;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px;">
+            🔒
+          </div>
+          <h3 style="margin:0;font-size:16px;font-weight:800;color:#2c121b;">Women's Exclusive Space</h3>
+          <p style="margin:6px 0 16px;font-size:12px;color:#685b60;line-height:1.5;">
+            Bloom cycle tracking, PCOS insights, and Anonymous Sisterhood Chat are tailored strictly for female profiles.
+          </p>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button type="button" onclick="window.switchView('home')" style="background:linear-gradient(135deg,#5c142c,#8a1f44);color:#ffffff;border:none;border-radius:12px;padding:10px 18px;font-size:12px;font-weight:800;cursor:pointer;">
+              ← Back to Home
+            </button>
+            <button type="button" onclick="window.switchView('family')" style="background:#faf7f8;color:#5c142c;border:1px solid #e4d4d9;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:700;cursor:pointer;">
+              👨‍👩‍👧 Family Circle
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. FEMALE PERSONALIZED BLOOM ONBOARDING (Required before showing cycle wheel/calendar) -->
+        <div id="bloomOnboardingCard" style="display:none;background:#ffffff;border:1.5px solid #f0d7e0;border-radius:24px;overflow:hidden;box-shadow:0 12px 28px rgba(122,31,61,0.08);">
+          <div style="background:linear-gradient(135deg,#5c142c 0%,#8a1f44 58%,#c23b68 100%);padding:18px 20px;color:#ffffff;">
+            <span style="display:inline-block;background:rgba(255,255,255,0.2);font-size:10px;font-weight:800;padding:3px 10px;border-radius:999px;letter-spacing:0.6px;">PERSONALIZE YOUR CYCLE</span>
+            <h3 style="margin:8px 0 4px;font-size:17px;font-weight:800;">Set Up Your Bloom Profile 🌸</h3>
+            <p style="margin:0;font-size:11.5px;color:rgba(255,255,255,0.9);line-height:1.4;">
+              Tell us a few cycle details so we calculate your real phase, next period prediction & insights accurately.
+            </p>
+          </div>
+
+          <form id="bloomOnboardingForm" onsubmit="window.saveBloomOnboardingProfile(event)" style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;font-size:12px;">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+                <label style="font-weight:800;color:#2c121b;">1. Last Period Start Date *</label>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" onclick="window.setBloomOnboardDaysAgo(0)" style="font-size:10px;padding:2px 7px;border-radius:999px;background:#fdf2f5;color:#7a1f3d;border:1px solid #f2cad7;font-weight:700;cursor:pointer;">Today</button>
+                  <button type="button" onclick="window.setBloomOnboardDaysAgo(7)" style="font-size:10px;padding:2px 7px;border-radius:999px;background:#fdf2f5;color:#7a1f3d;border:1px solid #f2cad7;font-weight:700;cursor:pointer;">7d ago</button>
+                  <button type="button" onclick="window.setBloomOnboardDaysAgo(14)" style="font-size:10px;padding:2px 7px;border-radius:999px;background:#fdf2f5;color:#7a1f3d;border:1px solid #f2cad7;font-weight:700;cursor:pointer;">14d ago</button>
+                </div>
+              </div>
+              <input type="date" id="bloomObLastDate" required style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #dfd3d7;font-size:12.5px;font-weight:700;color:#1f171a;box-sizing:border-box;">
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <label style="display:block;font-weight:800;color:#2c121b;margin-bottom:5px;">2. Bleeding Days</label>
+                <select id="bloomObPeriodLen" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #dfd3d7;font-size:12px;font-weight:700;background:#ffffff;color:#1f171a;">
+                  <option value="3">3 days</option>
+                  <option value="4">4 days</option>
+                  <option value="5" selected>5 days</option>
+                  <option value="6">6 days</option>
+                  <option value="7">7+ days</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block;font-weight:800;color:#2c121b;margin-bottom:5px;">3. Cycle Length</label>
+                <select id="bloomObCycleLen" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #dfd3d7;font-size:12px;font-weight:700;background:#ffffff;color:#1f171a;">
+                  <option value="24">24 days (Short)</option>
+                  <option value="26">26 days</option>
+                  <option value="28" selected>28 days (Standard)</option>
+                  <option value="30">30 days</option>
+                  <option value="32">32 days</option>
+                  <option value="35">35+ days (Long)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label style="display:block;font-weight:800;color:#2c121b;margin-bottom:5px;">4. Cycle Pattern & Wellness Focus</label>
+              <select id="bloomObFocus" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #dfd3d7;font-size:12px;font-weight:700;background:#ffffff;color:#1f171a;">
+                <option value="regular">🌸 Regular Cycle Tracking</option>
+                <option value="pcos">🩺 PCOS / PCOD & Irregular Cycle Care</option>
+                <option value="cramps">💆‍♀️ Cramps, Pain & PMS Comfort</option>
+                <option value="energy">⚡ Energy & Workout Syncing</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="display:block;font-weight:800;color:#2c121b;margin-bottom:5px;">5. Current Feeling / Symptoms</label>
+              <select id="bloomObFeeling" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid #dfd3d7;font-size:12px;font-weight:700;background:#ffffff;color:#1f171a;">
+                <option value="none">✨ Feeling balanced today</option>
+                <option value="cramps">💢 Mild cramps / soreness</option>
+                <option value="fatigue">😴 Tired / low energy</option>
+                <option value="bloating">🫧 Bloating / mood swings</option>
+              </select>
+            </div>
+
+            <button type="submit" style="width:100%;padding:12px;border-radius:14px;background:linear-gradient(135deg,#5c142c,#8a1f44,#c23b68);color:#ffffff;font-weight:800;font-size:13px;border:none;box-shadow:0 8px 18px rgba(92,20,44,0.24);cursor:pointer;">
+              🌸 Calculate My Cycle & Open Bloom
+            </button>
+
+            <button type="button" onclick="window.switchBloomTab('anon', true)" style="width:100%;padding:9px;border-radius:12px;background:#faf7f8;color:#7a1f3d;border:1px solid #eadfe3;font-size:11.5px;font-weight:700;cursor:pointer;">
+              Or open Anonymous Sisterhood Chat first 💬
+            </button>
+          </form>
+        </div>
+
+        <!-- 3. MAIN BLOOM DASHBOARD (Unlocked only for Female users after cycle setup) -->
+        <div id="bloomMainDashboard" style="display:none;" class="space-y-5">
+
+        <!-- Bloom Unified Sub-Navigation (Area 3: Bloom) -->
+        <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+          <button type="button" onclick="window.switchBloomTab('wheel'); window.scrollToBloomSection('cycle')" class="px-3 py-1.5 rounded-xl bg-burgundy text-white text-[11px] font-bold whitespace-nowrap shadow-xs inline-flex items-center gap-1.5"><svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><path stroke-width="2" d="M12 7v5l3 3"/></svg><span>Cycle Tracking</span></button>
+          <button type="button" onclick="window.switchBloomTab('wheel'); window.scrollToBloomSection('sync')" class="px-3 py-1.5 rounded-xl bg-pink-50 text-pink-800 border border-pink-200 text-[11px] font-extrabold whitespace-nowrap hover:bg-pink-100 inline-flex items-center gap-1.5"><span>🌸</span><span>Same-Date Connect</span></button>
+          <button type="button" onclick="window.switchBloomTab('anon')" style="background:linear-gradient(135deg,#7a1f3d,#c23b68);color:#ffffff;padding:6px 12px;border-radius:12px;font-size:11px;font-weight:800;white-space:nowrap;border:none;cursor:pointer;box-shadow:0 3px 10px rgba(122,31,61,0.22);display:inline-flex;align-items:center;gap:5px;"><svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg><span>Anon Sisterhood</span></button>
+          <button type="button" onclick="window.switchBloomTab('wheel'); window.scrollToBloomSection('pcos')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-bold whitespace-nowrap hover:bg-rose-100 inline-flex items-center gap-1.5"><svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>PCOS / PCOD</span></button>
+          <button type="button" onclick="window.switchBloomTab('wheel'); window.scrollToBloomSection('journal')" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold whitespace-nowrap hover:bg-amber-100 inline-flex items-center gap-1.5"><svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg><span>Private Journal</span></button>
+        </div>
+
+        <!-- PICTORIAL VIEW SWITCHER PILL -->
+        <div class="bg-card-bg p-1 rounded-2xl flex items-center border border-gray-200 gap-1">
+          <button type="button" id="tabBtnBloomWheel" onclick="window.switchBloomTab('wheel')" 
+                  class="flex-1 py-2 rounded-xl text-[11px] font-bold transition-all bg-white text-burgundy shadow-xs">
+            Cycle Wheel
+          </button>
+          <button type="button" id="tabBtnBloomCal" onclick="window.switchBloomTab('calendar')" 
+                  class="flex-1 py-2 rounded-xl text-[11px] font-semibold text-gray-500 hover:text-gray-800 transition-all">
+            Calendar
+          </button>
+          <button type="button" id="tabBtnBloomAnon" onclick="window.switchBloomTab('anon')" 
+                  class="flex-1 py-2 rounded-xl text-[11px] font-semibold text-gray-500 hover:text-gray-800 transition-all">
+            Anon Chat
+          </button>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB CONTENT A: PICTORIAL WHEEL & HORMONAL WAVE -->
+        <!-- ============================================ -->
+        <div id="bloomWheelTabContent" class="space-y-5">
+          
+          <!-- PICTORIAL LOTUS CYCLE WHEEL CARD -->
+          <div id="bloom-sec-cycle" class="bg-gradient-to-b from-[#faf8f6] to-white rounded-3xl p-5 border border-[#ece8e3] text-center shadow-xs space-y-4 transition-all">
+            
+            <div class="flex items-center justify-between px-2 text-xs">
+              <span class="font-bold text-gray-500 uppercase tracking-wider">Current Cycle Wheel</span>
+              <span id="bloomPhaseCountdown" class="bg-rose-50 text-rose font-bold px-2.5 py-0.5 rounded-full border border-rose-200">
+                Next period in ~5 days 🌸
+              </span>
+            </div>
+
+            <!-- Lotus Breathing SVG Wheel -->
+            <div id="bloomPictorialWheelContainer" class="py-1">
+              <!-- Dynamically generated SVG with animated Lotus Flower -->
+            </div>
+
+            <!-- Current Phase Info Card -->
+            <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-xs text-left space-y-2">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span id="bloomPhaseDays" class="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+                    🍂 Days 18–29
+                  </span>
+                  <h3 id="bloomPhaseTitle" class="font-heading font-extrabold text-lg text-gray-900 mt-1">
+                    Luteal Phase
+                  </h3>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Est. Length</span>
+                  <span id="bloomEstLength" class="font-heading font-extrabold text-sm text-gray-700">-- Days</span>
+                </div>
+              </div>
+
+              <p id="bloomPhaseTagline" class="text-xs text-gray-600 font-medium italic">
+                Nesting, Focus & Mindful Care
+              </p>
+
+              <!-- 3 Visual Phase Insights (Superpower, Movement, Nutrition) -->
+              <div class="grid grid-cols-1 gap-2 pt-2 border-t border-gray-100 text-xs">
+                <div class="flex items-start space-x-2.5 p-2 bg-card-bg/60 rounded-xl">
+                  <span class="text-base leading-none">🔮</span>
+                  <div>
+                    <span class="font-bold text-gray-800">Phase Superpower:</span>
+                    <span id="bloomPhaseSuperpower" class="text-gray-600 block mt-0.5">Detail orientation & boundary setting</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start space-x-2.5 p-2 bg-card-bg/60 rounded-xl">
+                  <span class="text-base leading-none">🧘‍♀️</span>
+                  <div>
+                    <span class="font-bold text-gray-800">Best Movement:</span>
+                    <span id="bloomPhaseMovement" class="text-gray-600 block mt-0.5">Low-impact pilates, swimming, leisurely walks</span>
+                  </div>
+                </div>
+
+                <div class="flex items-start space-x-2.5 p-2 bg-card-bg/60 rounded-xl">
+                  <span class="text-base leading-none">🥗</span>
+                  <div>
+                    <span class="font-bold text-gray-800">Recommended Nourish:</span>
+                    <span id="bloomPhaseNutrition" class="text-gray-600 block mt-0.5">Magnesium-rich dark cocoa, sweet potatoes, nuts</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SAME-DATE CYCLE SYNC CONNECT (Immediately under Cycle Wheel) -->
+          <div id="bloom-sec-sync" class="space-y-3 transition-all">
+            <!-- Same-Date Cycle Sync Connect rendered by bloom-pictorial.js -->
+          </div>
+
+          <!-- HORMONAL WAVE INFOGRAPHIC CURVE -->
+          <div class="bg-white rounded-3xl p-4 border border-gray-100 shadow-xs space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="font-heading font-bold text-xs text-gray-800 uppercase tracking-wider">Hormonal Wave Infographic</h4>
+                <p class="text-[11px] text-gray-400">Estrogen (green) vs Progesterone (purple) curve</p>
+              </div>
+              <span class="text-[10px] bg-card-bg px-2 py-0.5 rounded-full font-semibold text-gray-600">Educational Guide</span>
+            </div>
+
+            <!-- SVG Hormonal Wave Container -->
+            <div id="bloomHormoneWaveContainer" class="pt-1">
+              <!-- Rendered by bloom-pictorial.js -->
+            </div>
+          </div>
+
+          <!-- PICTORIAL FLOW SELECTOR (Visual Droplets) -->
+          <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-heading font-bold text-sm text-gray-900">Period Flow Level</h3>
+                <p class="text-xs text-gray-400">Tap a droplet to set today's flow</p>
+              </div>
+              <span class="text-xs text-rose font-bold">Today</span>
+            </div>
+
+            <div id="bloomPictorialDropletsContainer" class="flex space-x-2">
+              <!-- Populated by bloom-pictorial.js -->
+            </div>
+          </div>
+
+          <!-- PICTORIAL SYMPTOM CARDS (Visual Illustrated Grid) -->
+          <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-heading font-bold text-sm text-gray-900">Symptom Canvas</h3>
+                <p class="text-xs text-gray-400">Tap cards to visually log sensations</p>
+              </div>
+              <span class="text-xs text-gray-400">Multiple selection</span>
+            </div>
+
+            <div id="bloomPictorialSymptomsContainer" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+              <!-- Illustrated cards rendered by bloom-pictorial.js -->
+            </div>
+
+            <!-- Private Reflection Note -->
+            <div class="pt-2">
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Encrypted Reflection</label>
+              <input type="text" id="bloomLogNote" placeholder="e.g. Chamomile tea and heating pad helped ease cramps" 
+                     class="w-full p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none">
+            </div>
+
+            <button id="bloomSavePeriodBtn" class="w-full py-3 rounded-2xl bg-rose hover:bg-rose-dark text-white font-heading font-bold text-xs shadow-md transition-all">
+              Save Bloom Log 🔒
+            </button>
+          </div>
+
+          <!-- PICTORIAL PCOS HOLISTIC BALANCE GAUGES -->
+          <div id="bloom-sec-pcos" class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-4 transition-all">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-heading font-bold text-sm text-gray-900">PCOS Holistic Balance Index</h3>
+                <p class="text-xs text-gray-500">Visual equilibrium meters for hormonal care</p>
+              </div>
+              <span class="text-xs bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full font-semibold">Private 🔒</span>
+            </div>
+
+            <!-- 4 Progress Gauges -->
+            <div id="bloomPcosGaugesContainer" class="grid grid-cols-2 gap-2.5">
+              <!-- Rendered by bloom-pictorial.js -->
+            </div>
+
+            <!-- PCOS Private Notes Area -->
+            <div class="pt-3 border-t border-gray-100 space-y-2">
+              <span class="text-xs font-semibold text-gray-700 block">Add Private PCOS Observation</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="pcos-tag-btn px-2.5 py-1 rounded-lg border border-gray-200 text-xs text-gray-600 transition-all" data-tag="irregular cycle">🌿 Irregular cycle</button>
+                <button type="button" class="pcos-tag-btn px-2.5 py-1 rounded-lg border border-gray-200 text-xs text-gray-600 transition-all" data-tag="hair or skin changes">🌸 Skin & hair</button>
+                <button type="button" class="pcos-tag-btn px-2.5 py-1 rounded-lg border border-gray-200 text-xs text-gray-600 transition-all" data-tag="weight changes">⚖️ Weight shift</button>
+                <button type="button" class="pcos-tag-btn px-2.5 py-1 rounded-lg border border-gray-200 text-xs text-gray-600 transition-all" data-tag="fatigue">🌙 Energy dip</button>
+              </div>
+              <textarea id="inputPcosNote" rows="2" placeholder="Record physical observations (e.g. noticing hair changes or energy dips after lunch)..." class="w-full p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none"></textarea>
+              <button id="savePcosNoteBtn" class="px-4 py-2 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-black transition-all">
+                Save Note
+              </button>
+            </div>
+
+            <div id="bloom-sec-journal" class="pt-2 transition-all">
+              <span class="text-xs font-semibold text-gray-500 block mb-1.5">Saved Journal Entries</span>
+              <div id="bloomPcosNotesList">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB CONTENT B: TRADITIONAL CALENDAR (Numbers) -->
+        <!-- ============================================ -->
+        <div id="bloomCalendarTabContent" class="hidden space-y-5">
+          <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-heading font-bold text-base text-gray-900">Cycle Calendar</h3>
+                <p id="bloomCalendarMonthYear" class="text-xs text-gray-400">Current Month</p>
+              </div>
+              <div class="flex items-center space-x-2 text-xs">
+                <span class="flex items-center space-x-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose"></span>
+                  <span class="text-gray-500">Period</span>
+                </span>
+                <span class="flex items-center space-x-1">
+                  <span class="w-2.5 h-2.5 rounded-full border border-dashed border-rose bg-rose/20"></span>
+                  <span class="text-gray-500">Predicted</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Day names -->
+            <div class="grid grid-cols-7 text-center text-xs font-semibold text-gray-400 mb-2">
+              <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+            </div>
+
+            <!-- Calendar Grid Cells -->
+            <div id="bloomCalendarGrid" class="grid grid-cols-7 gap-1">
+              <!-- Rendered by app.js -->
+            </div>
+
+            <!-- Pattern Observations -->
+            <div class="mt-4 pt-3 border-t border-gray-100 bg-card-bg/60 p-3 rounded-xl">
+              <span class="text-xs font-bold text-gray-700 uppercase tracking-wider block mb-1">Pattern Observations</span>
+              <div id="bloomObservationText" class="space-y-1">
+                <!-- Rendered by app.js -->
+              </div>
+              <div class="text-[10px] text-gray-400 mt-2 italic">
+                Estimated from user's last logged cycle averages (28-29 days rule).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB CONTENT C: WOMEN-ONLY ANONYMOUS CHAT     -->
+        <!-- ============================================ -->
+        <div id="bloomAnonTabContent" class="hidden space-y-4">
+          <div id="bloomAnonMountPoint"></div>
+        </div>
+
+        </div><!-- /#bloomMainDashboard -->
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 3: HEALTH TWIN (Signature Feature)    -->
+      <!-- ========================================== -->
+      <section id="view-twin" class="app-view hidden p-5 space-y-5">
+        
+        <!-- Twin Hero Card -->
+        <div class="bg-gradient-to-b from-[#faf8f6] to-white rounded-3xl p-6 border border-[#ece8e3] text-center shadow-xs">
+          <span class="text-xs font-semibold text-gold uppercase tracking-wider">Signature Feature</span>
+          <h2 class="font-heading font-extrabold text-2xl text-burgundy mt-0.5">Your Health Twin</h2>
+          <p class="text-xs text-gray-500 mt-1 max-w-[280px] mx-auto">
+            An evolving digital companion that visually grows and reacts to your real-life wellness consistency.
+          </p>
+
+          <!-- Large Vector Preview -->
+          <div id="twinDetailPreview" class="flex justify-center items-center my-4">
+            <!-- Populated dynamically -->
+          </div>
+
+          <h3 id="twinDetailName" class="font-heading font-extrabold text-xl text-gray-900">
+            Fledgling
+          </h3>
+
+          <div class="flex items-center justify-center space-x-6 mt-3 text-xs">
+            <div>
+              <span class="text-gray-400 block">Weekly Score</span>
+              <span id="twinDetailScoreTotal" class="font-bold text-lg text-burgundy">62</span>/100
+            </div>
+            <div class="h-8 w-px bg-gray-200"></div>
+            <div>
+              <span class="text-gray-400 block">Days Logged</span>
+              <span id="twinDetailDaysLogged" class="font-bold text-lg text-gray-900">6</span> days
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-PART WEEKLY SCORE BREAKDOWN (Section 5.5) -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-heading font-bold text-base text-gray-900">Score Breakdown</h3>
+            <span class="text-xs bg-card-bg text-gray-600 px-2.5 py-1 rounded-full font-medium">Max 25 pts each</span>
+          </div>
+          <p class="text-xs text-gray-500">
+            Gamification formula based strictly on habit consistency, not medical diagnosis.
+          </p>
+
+          <div class="space-y-3 pt-2">
+            <!-- 1. Check-in Consistency -->
+            <div class="bg-card-bg p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-xs text-gray-800">Check-in Consistency</span>
+                <span class="text-[11px] text-gray-400 block">Days logged out of 7</span>
+              </div>
+              <span id="scoreConsistency" class="font-bold text-sm text-burgundy">21 / 25</span>
+            </div>
+
+            <!-- 2. Sleep Hours -->
+            <div class="bg-card-bg p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-xs text-gray-800">Sleep Quality</span>
+                <span class="text-[11px] text-gray-400 block">Share of days with 7+ hours</span>
+              </div>
+              <span id="scoreSleep" class="font-bold text-sm text-burgundy">17 / 25</span>
+            </div>
+
+            <!-- 3. Hydration Target -->
+            <div class="bg-card-bg p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-xs text-gray-800">Hydration Fulfillment</span>
+                <span class="text-[11px] text-gray-400 block">Average glasses vs 8-glass goal</span>
+              </div>
+              <span id="scoreHydration" class="font-bold text-sm text-burgundy">20 / 25</span>
+            </div>
+
+            <!-- 4. Active Movement -->
+            <div class="bg-card-bg p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <span class="font-semibold text-xs text-gray-800">Active Movement</span>
+                <span class="text-[11px] text-gray-400 block">Days with 20+ active minutes</span>
+              </div>
+              <span id="scoreActivity" class="font-bold text-sm text-burgundy">21 / 25</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 EVOLUTION STAGES LADDER -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-base text-gray-900">Evolution Stages</h3>
+          <p class="text-xs text-gray-500">How your digital twin levels up over time</p>
+          <div id="twinStagesLadder" class="space-y-2.5 pt-1">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+        <!-- DIGITAL HEALTH TWIN 2.0: BADGES, CHALLENGES & GOALS -->
+        <div id="twin2EnhancedContainer" class="space-y-5">
+          <!-- Populated dynamically by twin 2.0 engine in app.js -->
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 1 (DEFAULT): GATHER SOCIAL FEED & INBOX -->
+      <!-- ========================================== -->
+      <section id="view-social" class="app-view p-5 space-y-4">
+        
+        <!-- Gather Header -->
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center space-x-1 text-xs font-bold text-burgundy uppercase tracking-wider mb-0.5">
+              <span>🌿</span>
+              <span>Gather Social</span>
+            </div>
+            <h2 class="font-heading font-extrabold text-xl text-gray-900 leading-tight">Wellness Feed</h2>
+            <p class="text-[11px] text-gray-500 mt-0.5">Moments, stories &amp; DMs with your circle.</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button id="gatherInboxToggleBtn" type="button" onclick="window.gatherSocialEngine && window.gatherSocialEngine.toggleInbox()"
+                    style="background:#faf5f7;color:#7a1f3d;padding:8px 11px;border-radius:14px;font-weight:800;font-size:12px;border:1.5px solid #e4c6d1;display:inline-flex;align-items:center;gap:5px;cursor:pointer;position:relative;">
+              <span>📬</span>
+              <span>Inbox</span>
+              <span id="gatherInboxUnreadBadge" class="hidden bg-rose text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">0</span>
+            </button>
+            <button onclick="window.gatherSocialEngine.openCreatePostModal()" 
+                    style="background:linear-gradient(135deg,#7a1f3d,#b8325f);color:#fff;padding:8px 12px;border-radius:14px;font-weight:800;font-size:12px;border:none;display:inline-flex;align-items:center;gap:5px;box-shadow:0 6px 14px rgba(122,31,61,0.24);cursor:pointer;">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 4v16m8-8H4"/></svg>
+              <span>Post</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GATHER FEED WRAPPER -->
+        <div id="gatherMainFeedWrapper" class="space-y-4">
+          <!-- 24-HOUR WELLNESS STORIES CAROUSEL -->
+          <div class="bg-white rounded-3xl p-3.5 border border-gray-100 shadow-xs space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-bold text-gray-700 uppercase tracking-wider">24h Wellness Stories</span>
+              <span class="text-[10px] text-rose font-semibold">Tap to view</span>
+            </div>
+            <div id="gatherStoriesBar" class="flex space-x-3.5 overflow-x-auto pb-1 no-scrollbar pt-1">
+              <!-- Populated dynamically by gather-social.js -->
+            </div>
+          </div>
+
+          <!-- TOPIC FILTER PILLS (Explore Circles) -->
+          <div class="flex space-x-2 overflow-x-auto no-scrollbar py-1 text-xs">
+            <button onclick="filterGatherFeed('all')" class="gather-filter-chip flex-shrink-0 px-3 py-1.5 rounded-full font-bold transition-all bg-burgundy text-white shadow-xs" data-topic="all">
+              🌟 All Posts
+            </button>
+            <button onclick="filterGatherFeed('lifestyle')" class="gather-filter-chip flex-shrink-0 px-3 py-1.5 rounded-full font-bold transition-all bg-gray-100 text-gray-700 hover:bg-gray-200" data-topic="lifestyle">
+              ✨ Lifestyle
+            </button>
+            <button onclick="filterGatherFeed('nutrition')" class="gather-filter-chip flex-shrink-0 px-3 py-1.5 rounded-full font-bold transition-all bg-gray-100 text-gray-700 hover:bg-gray-200" data-topic="nutrition">
+              🥗 Meals & Glow
+            </button>
+            <button onclick="filterGatherFeed('fitness')" class="gather-filter-chip flex-shrink-0 px-3 py-1.5 rounded-full font-bold transition-all bg-gray-100 text-gray-700 hover:bg-gray-200" data-topic="fitness">
+              🧘 Movement
+            </button>
+          </div>
+
+          <!-- Gather Feed Stream -->
+          <div id="gatherFeedContainer" class="space-y-4">
+            <!-- Populated dynamically by gather-social.js with Instagram-style photo posts -->
+          </div>
+        </div>
+
+        <!-- GATHER EPHEMERAL INBOX & DM PANEL (Moved here from Whisper) -->
+        <div id="gatherInboxPanel" class="hidden space-y-3">
+          <!-- Rendered dynamically by gather-social.js -->
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 5: ROADMAP MOCKUPS (Gather, Whisper, Haven) -->
+      <!-- ========================================== -->
+      <section id="view-roadmap" class="app-view hidden p-5 space-y-5">
+
+        <!-- VISION HEADER -->
+        <div class="bg-gradient-to-br from-burgundy via-burgundy-dark to-[#3d0a1e] rounded-3xl p-6 text-white relative overflow-hidden shadow-xl">
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(232,176,48,0.25),transparent_60%)]"></div>
+          <div class="relative z-10">
+            <div class="flex items-center space-x-2 mb-2">
+              <span class="text-gold text-xs font-extrabold uppercase tracking-widest">&#x2726; Our Vision</span>
+            </div>
+            <h2 class="font-heading font-extrabold text-2xl leading-tight">Where Strealth Is Headed</h2>
+            <p class="text-sm text-white/80 mt-2 leading-relaxed">
+              A privacy-first wellness OS for the next generation &mdash; where sharing health milestones feels as natural as posting a story, and every habit becomes a reason to celebrate together.
+            </p>
+            <div class="mt-4 pt-4 border-t border-white/15 grid grid-cols-3 gap-3 text-center">
+              <div>
+                <div class="font-heading font-extrabold text-xl text-gold">10M+</div>
+                <div class="text-[10px] text-white/60 mt-0.5">Users by 2027</div>
+              </div>
+              <div>
+                <div class="font-heading font-extrabold text-xl text-gold">50+</div>
+                <div class="text-[10px] text-white/60 mt-0.5">Health metrics tracked</div>
+              </div>
+              <div>
+                <div class="font-heading font-extrabold text-xl text-gold">0</div>
+                <div class="text-[10px] text-white/60 mt-0.5">Data sold. Ever.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHAT WE ARE BUILDING NEXT -->
+        <div>
+          <span class="text-xs font-semibold text-burgundy uppercase tracking-wider">Coming Next</span>
+          <h3 class="font-heading font-extrabold text-lg text-gray-900 mt-0.5">What We're Building</h3>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="grid grid-cols-1 gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-xs flex items-start space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-burgundy/10 flex items-center justify-center text-2xl flex-shrink-0">🌐</div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <h4 class="font-heading font-bold text-sm text-gray-900">Gather &middot; Social Wellness Feed</h4>
+                <span class="text-[10px] bg-amber-100 text-amber-700 font-bold px-2 py-0.5 rounded-full">Q1 2027</span>
+              </div>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">Stories, habit cheer feeds, close-friends circles. Share wins &mdash; never raw health data.</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-rose/20 shadow-xs flex items-start space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose/10 flex items-center justify-center text-2xl flex-shrink-0">📸</div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <h4 class="font-heading font-bold text-sm text-gray-900">Whisper &middot; Ephemeral Snaps</h4>
+                <span class="text-[10px] bg-rose/10 text-rose font-bold px-2 py-0.5 rounded-full border border-rose/20">Live Beta ✨</span>
+              </div>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">Camera-first disappearing wellness moments. Snaps auto-delete after viewing &mdash; zero digital footprint.</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-xs flex items-start space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-2xl flex-shrink-0">🏡</div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <h4 class="font-heading font-bold text-sm text-gray-900">Haven &middot; Safe Health Circles</h4>
+                <span class="text-[10px] bg-gray-100 text-gray-600 font-bold px-2 py-0.5 rounded-full">Q2 2027</span>
+              </div>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">Moderated anonymous groups: mental wellness, PCOS, campus fitness. Expert AMAs &amp; group habit challenges.</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-xs flex items-start space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-gold/10 flex items-center justify-center text-2xl flex-shrink-0">🧠</div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <h4 class="font-heading font-bold text-sm text-gray-900">Twin Doctor &middot; AI Health Coach</h4>
+                <span class="text-[10px] bg-gray-100 text-gray-600 font-bold px-2 py-0.5 rounded-full">Q3 2027</span>
+              </div>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">Your Health Twin becomes a personalized AI coach &mdash; trend predictions, burnout warnings, non-diagnostic wellness nudges.</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-xs flex items-start space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-2xl flex-shrink-0">⌚</div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <h4 class="font-heading font-bold text-sm text-gray-900">Wearable Sync</h4>
+                <span class="text-[10px] bg-gray-100 text-gray-600 font-bold px-2 py-0.5 rounded-full">2028</span>
+              </div>
+              <p class="text-xs text-gray-500 mt-1 leading-relaxed">Fitbit, Apple Watch, Galaxy integration. Auto-log steps, heart rate &amp; sleep &mdash; zero manual input needed.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROADMAP TIMELINE -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-base text-gray-900">Build Roadmap</h3>
+          <div class="space-y-2 text-xs">
+            <div class="p-3 bg-burgundy/5 border border-burgundy/20 rounded-xl">
+              <div class="flex items-center justify-between font-bold text-burgundy">
+                <span>✅ NOW &middot; Hackathon MVP</span>
+                <span class="text-[10px] bg-burgundy text-white px-2 py-0.5 rounded-full">Shipped</span>
+              </div>
+              <p class="text-gray-600 mt-1">Pulse, Bloom, Health Twin, AI Summary, Whisper (beta), Gather feed &mdash; fully working prototype.</p>
+            </div>
+            <div class="p-3 bg-gold/5 border border-gold/30 rounded-xl">
+              <div class="flex items-center justify-between font-bold text-amber-700">
+                <span>🔨 NEXT &middot; Social Layer (Q1 2027)</span>
+                <span class="text-[10px] bg-gold text-gray-900 px-2 py-0.5 rounded-full font-bold">In Progress</span>
+              </div>
+              <p class="text-gray-600 mt-1">Full Gather social engine, Whisper full rollout, real-time close-friends circles, push notifications.</p>
+            </div>
+            <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+              <div class="flex items-center justify-between font-bold text-gray-700">
+                <span>🏡 THEN &middot; Communities (Q2 2027)</span>
+                <span class="text-[10px] bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">Planned</span>
+              </div>
+              <p class="text-gray-600 mt-1">Haven anonymous groups, verified expert AMAs, group challenges with leaderboards.</p>
+            </div>
+            <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+              <div class="flex items-center justify-between font-bold text-gray-700">
+                <span>💰 LATER &middot; Monetization (2028)</span>
+                <span class="text-[10px] bg-gray-200 text-gray-700 px-2 py-0.5 rounded-full">Planned</span>
+              </div>
+              <p class="text-gray-600 mt-1">Freemium core + paid premium wellness circles, masterclasses by licensed professionals, B2B wellness APIs.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CORE PROMISE -->
+        <div class="bg-gradient-to-r from-gold/20 to-gold/5 rounded-3xl p-5 border border-gold/30">
+          <div class="text-center space-y-2">
+            <span class="text-2xl">🔒</span>
+            <h3 class="font-heading font-extrabold text-base text-gray-900">Our Core Promise</h3>
+            <p class="text-xs text-gray-600 leading-relaxed max-w-[280px] mx-auto">
+              Strealth will <strong>never sell your health data.</strong> No ads targeting your symptoms. No third-party data brokers. Your twin, your data, your rules &mdash; always.
+            </p>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW: WHISPER (Live Camera & Ephemeral Snaps) -->
+      <!-- ========================================== -->
+      <section id="view-whisper" class="app-view hidden p-4 space-y-4">
+        
+        <!-- Whisper Top Navigation / Mode Switcher -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-1.5">
+            <span class="text-base">📸</span>
+            <h2 class="font-heading font-extrabold text-lg text-gray-900 leading-tight">Whisper</h2>
+            <span class="bg-amber-50 text-amber-800 text-[10px] font-black px-2 py-0.5 rounded-full border border-amber-200 flex items-center gap-0.5" title="Snapchat-style Snap Score">
+              <span>👻</span><span id="whisperSnapScoreBadge">1,420</span>
+            </span>
+          </div>
+
+          <div class="flex items-center space-x-1 bg-card-bg p-1 rounded-2xl border border-gray-200 text-[11px] flex-shrink-0">
+            <button id="whisperTabCameraBtn" type="button" onclick="window.whisperCameraEngine.showCameraView()" 
+                    class="px-2.5 py-1 rounded-xl font-bold bg-white text-burgundy shadow-xs transition-all whitespace-nowrap">
+              📸 Camera
+            </button>
+            <button id="whisperTabAnonBtn" type="button" onclick="window.whisperCameraEngine.showAnonChat()" 
+                    class="px-2.5 py-1 rounded-xl font-semibold text-gray-600 hover:text-gray-900 transition-all flex items-center space-x-1 whitespace-nowrap">
+              <span>🕵️ Anon Chat</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. LIVE CAMERA VIEWFINDER VIEW -->
+        <div id="whisperCameraView" class="space-y-3">
+          <div id="whisperViewfinderFrame" class="relative w-full bg-black rounded-3xl overflow-hidden shadow-2xl border-4 border-gray-900 select-none" style="height:500px;min-height:460px;max-height:72vh;background:#0f0a0c;">
+            
+            <!-- Live WebRTC Video -->
+            <video id="whisperVideoElement" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"></video>
+            
+            <!-- Hidden Canvas & File Upload Fallback -->
+            <canvas id="whisperCaptureCanvas" class="hidden"></canvas>
+            <input type="file" id="whisperPhotoUploadInput" accept="image/*" capture="environment" class="hidden" onchange="window.whisperCameraEngine.handleFilePhotoSelected(event)">
+
+            <!-- Shutter Flash Overlay -->
+            <div id="whisperShutterFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-150" style="z-index:30;"></div>
+
+            <!-- Fallback Simulated Wellness Viewfinder (If camera is blocked/denied) -->
+            <div id="whisperCameraFallback" class="hidden absolute inset-0" style="z-index:10;">
+              <div id="whisperSimulatedView" class="w-full h-full"></div>
+            </div>
+
+            <!-- Live AR Lens Frame Overlay -->
+            <div id="whisperCameraLensOverlay" class="absolute inset-0 pointer-events-none" style="z-index:15;"></div>
+
+            <!-- Center Floating Filter Name HUD (shows briefly on slide/swipe) -->
+            <div id="whisperFilterHud" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none" style="z-index:25;">
+              <span id="whisperFilterHudText" class="px-4 py-1.5 rounded-full text-sm font-extrabold text-white shadow-lg" style="background:rgba(0,0,0,0.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.22)">
+                🔥 Streak
+              </span>
+            </div>
+
+            <!-- Viewfinder Top Overlays -->
+            <div class="absolute left-4 right-4 flex justify-between items-center" style="top:14px;z-index:20;">
+              <span id="whisperLiveStatusBadge" style="background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);color:#fff;font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);display:inline-flex;align-items:center;gap:6px;">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Ephemeral Camera</span>
+              </span>
+
+              <button type="button" onclick="window.whisperCameraEngine.flipCamera()" 
+                      style="width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,0.55);color:#fff;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.22);cursor:pointer;" title="Flip Camera">
+                <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </button>
+            </div>
+
+            <!-- SNAPCHAT-STYLE HORIZONTAL SLIDE FILTER & LENS CAROUSEL -->
+            <div class="absolute left-0 right-0 px-2 flex items-center gap-1" style="bottom:96px;z-index:20;">
+              <button type="button" onclick="window.whisperCameraEngine.slideLens(-1)" title="Previous Lens"
+                style="width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:15px;font-weight:900;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                ‹
+              </button>
+              <div id="whisperSlideLensTrack" class="flex-1 flex items-center gap-2.5 overflow-x-auto no-scrollbar" style="padding:10px 8px;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch">
+                <!-- Circular Lens Bubbles rendered by whisper-camera.js -->
+              </div>
+              <button type="button" onclick="window.whisperCameraEngine.slideLens(1)" title="Next Lens"
+                style="width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;border:1px solid rgba(255,255,255,0.25);font-size:15px;font-weight:900;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                ›
+              </button>
+            </div>
+
+            <!-- Bottom Viewfinder Shutter Bar -->
+            <div class="absolute left-0 right-0 flex items-center justify-around px-6" style="bottom:16px;z-index:20;">
+              <!-- Native Photo / Upload Shortcut -->
+              <button type="button" onclick="window.whisperCameraEngine.triggerFilePhotoCapture()" style="color:#ffffff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;background:transparent;border:none;cursor:pointer;" title="Click or Upload Real Photo">
+                <svg width="21" height="21" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span style="font-size:10px;font-weight:700;color:#ffffff;text-shadow:0 1px 4px rgba(0,0,0,0.8);">Photo</span>
+              </button>
+
+              <!-- Main Shutter Button -->
+              <button type="button" onclick="window.whisperCameraEngine.capturePhoto()" class="whisper-shutter-btn group" title="Capture Snap">
+                <div class="whisper-shutter-inner"></div>
+              </button>
+
+              <!-- Snaps & Streaks Shortcut inside Whisper -->
+              <button type="button" onclick="window.whisperCameraEngine.scrollToStreaks()" style="color:#ffffff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;position:relative;background:transparent;border:none;cursor:pointer;">
+                <span style="font-size:19px;line-height:1;">🔥</span>
+                <span id="whisperCamSnapsLabel" style="font-size:10px;font-weight:700;color:#ffffff;text-shadow:0 1px 4px rgba(0,0,0,0.8);">Snaps (2)</span>
+                <span id="whisperCamSnapsDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-rose rounded-full"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 bg-white rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between text-xs">
+            <span class="text-gray-500" style="font-size:11px;">Swipe viewfinder or tap lenses to slide filters.</span>
+            <span class="font-bold text-burgundy" style="font-size:11px;">Snaps &amp; Streaks inside Whisper 👻</span>
+          </div>
+
+          <!-- WHISPER-ONLY SNAP STREAKS PANEL -->
+          <div id="whisperStreaksCardContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- 2. SNAP EDITOR / DECORATOR VIEW -->
+        <div id="whisperEditorView" class="hidden space-y-3">
+          <div id="whisperPreviewCanvasContainer" class="w-full rounded-3xl overflow-hidden shadow-2xl" style="height:500px;min-height:460px;">
+            <!-- Rendered by whisper-camera.js -->
+          </div>
+
+          <!-- Sticker & Timer Bar -->
+          <div class="bg-white p-3.5 rounded-3xl border border-gray-100 shadow-xs space-y-3">
+            <div>
+              <span class="text-[11px] font-bold text-gray-700 uppercase tracking-wider block mb-1.5">Add Habit Sticker</span>
+              <div class="flex space-x-2">
+                <button type="button" data-sticker="twin" onclick="window.whisperCameraEngine.setSticker('twin')" class="whisper-sticker-btn px-3 py-1.5 rounded-xl border border-burgundy bg-burgundy/10 text-burgundy text-xs font-bold">
+                  🐣 Twin
+                </button>
+                <button type="button" data-sticker="water" onclick="window.whisperCameraEngine.setSticker('water')" class="whisper-sticker-btn px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-gray-800 hover:border-burgundy">
+                  💧 Water
+                </button>
+                <button type="button" data-sticker="streak" onclick="window.whisperCameraEngine.setSticker('streak')" class="whisper-sticker-btn px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-gray-800 hover:border-burgundy">
+                  🔥 Streak
+                </button>
+                <button type="button" data-sticker="yoga" onclick="window.whisperCameraEngine.setSticker('yoga')" class="whisper-sticker-btn px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-gray-800 hover:border-burgundy">
+                  🧘‍♀️ Calm
+                </button>
+              </div>
+            </div>
+
+            <!-- Disappear Timer Buttons -->
+            <div>
+              <span class="text-[11px] font-bold text-gray-700 uppercase tracking-wider block mb-1.5">Disappear Duration</span>
+              <div class="flex space-x-2 text-xs">
+                <button type="button" data-sec="6" onclick="window.whisperCameraEngine.setDisappearTimer(6)" class="whisper-timer-btn flex-1 py-1.5 rounded-xl border border-burgundy bg-burgundy/5 text-burgundy font-bold">
+                  ⏱️ 6s
+                </button>
+                <button type="button" data-sec="10" onclick="window.whisperCameraEngine.setDisappearTimer(10)" class="whisper-timer-btn flex-1 py-1.5 rounded-xl border border-gray-200 text-gray-700 hover:border-gray-400">
+                  ⏱️ 10s
+                </button>
+                <button type="button" data-sec="1" onclick="window.whisperCameraEngine.setDisappearTimer(1)" class="whisper-timer-btn flex-1 py-1.5 rounded-xl border border-gray-200 text-gray-700 hover:border-gray-400">
+                  👁️ 1-View
+                </button>
+              </div>
+            </div>
+
+            <!-- Caption Input -->
+            <div>
+              <input type="text" id="whisperCaptionInput" oninput="window.whisperCameraEngine.updateCaption(this.value)" placeholder="Type a snap caption (e.g. Afternoon water refill)..." 
+                     class="w-full p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none">
+            </div>
+
+            <!-- Multi-Friend Recipient Selection (Snapchat Send To) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-bold text-gray-700">Send To Friends (Multi-Select 🔥)</label>
+                <button type="button" onclick="window.whisperCameraEngine.selectAllRecipients()" class="text-[10px] font-extrabold text-burgundy hover:underline bg-burgundy/10 px-2 py-0.5 rounded-full">
+                  ⚡ Select All Streaks
+                </button>
+              </div>
+              <div id="whisperRecipientMultiList" class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
+                <!-- Populated dynamically by whisper-camera.js -->
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex space-x-2 pt-1">
+              <button onclick="window.whisperCameraEngine.showCameraView()" class="w-1/3 py-2.5 rounded-2xl bg-gray-100 text-gray-700 font-bold text-xs hover:bg-gray-200 transition-all">
+                Retake
+              </button>
+              <button onclick="window.whisperCameraEngine.sendSnap()" class="w-2/3 py-2.5 rounded-2xl bg-burgundy hover:bg-burgundy-dark text-white font-heading font-bold text-xs shadow-md transition-all flex items-center justify-center space-x-1.5">
+                <span>Send Whisper</span>
+                <span>✈️</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ANON CHAT EMBEDDED INSIDE WHISPER -->
+        <div id="whisperAnonView" class="hidden space-y-3">
+          <div id="whisperAnonMountPoint"></div>
+        </div>
+
+      </section>
+      <section id="view-family" class="app-view hidden pb-24">
+        <!-- content rendered by JS module -->
+        <div id="family-mount-point"></div>
+      </section>
+
+      <section id="view-aihealth" class="app-view hidden pb-24">
+        <!-- content rendered by JS module -->
+        <div id="aihealth-mount-point"></div>
+      </section>
+
+      <section id="view-brotherhood" class="app-view hidden p-5 space-y-4 pb-24">
+        <div id="brotherhoodAnonMountPoint"></div>
+      </section>
+
+      <section id="view-twinplus" class="app-view hidden pb-24">
+        <!-- content rendered by JS module -->
+        <div id="twinplus-mount-point"></div>
+      </section>
+
+      <!-- Primary Area 6: COMMUNITY & CARE HUB -->
+      <section id="view-community" class="app-view hidden pb-24">
+        <div id="community-mount-point"></div>
+      </section>
+      <!-- ========================================== -->
+      <!-- VIEW: INSTAGRAM-STYLE USER PROFILE         -->
+      <!-- ========================================== -->
+      <section id="view-profile" class="app-view hidden p-4 space-y-4 pb-24">
+        <div id="profileViewMountPoint"></div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 6: PRIVACY VAULT & SETTINGS           -->
+      <!-- ========================================== -->
+      <section id="view-privacy" class="app-view hidden p-5 space-y-5">
+        
+        <div>
+          <span class="text-xs font-semibold text-burgundy uppercase tracking-wider">Privacy & Security</span>
+          <h2 class="font-heading font-extrabold text-xl text-gray-900 mt-0.5">Data Vault & Controls</h2>
+          <p class="text-xs text-gray-500">Transparent privacy boundaries. You own 100% of your data.</p>
+        </div>
+
+        <!-- THEME APPEARANCE (Post-Login Setting, Default Light) -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-heading font-bold text-sm text-gray-900">App Theme & Appearance</h3>
+              <p class="text-[11px] text-gray-500 mt-0.5">Switch between Light (default) and Dark Luxe mode.</p>
+            </div>
+            <span id="themeActiveBadge" style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:#fdf2f5;color:#7a1f3d;border:1px solid #f0cfd9;">☀️ Light</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btnThemeLight" onclick="window.setStrealthTheme('light')"
+                    style="padding:10px 12px;border-radius:14px;border:2px solid #7a1f3d;background:#fdf2f5;color:#7a1f3d;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+              <span>☀️</span><span>Light</span>
+            </button>
+            <button type="button" id="btnThemeDark" onclick="window.setStrealthTheme('dark')"
+                    style="padding:10px 12px;border-radius:14px;border:1.5px solid #e5e7eb;background:#f9fafb;color:#374151;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;">
+              <span>🌙</span><span>Dark Luxe</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- WHAT IS SHARED VS WHAT STAYS PRIVATE (Section 5.8) -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-sm text-gray-900">Privacy Boundaries Matrix</h3>
+          
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+              <span class="font-bold text-emerald-800 block mb-1">✅ Visible to Friends (Selective Only)</span>
+              <ul class="text-emerald-700 space-y-1 list-disc list-inside">
+                <li>Explicitly posted achievement cards (e.g. "7-day streak")</li>
+                <li>Health Twin evolution stage name</li>
+              </ul>
+            </div>
+
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl">
+              <span class="font-bold text-rose-800 block mb-1">🔒 Strictly Private (Never Shared with Anyone)</span>
+              <ul class="text-rose-700 space-y-1 list-disc list-inside">
+                <li>Raw daily mood notes and emoji ratings</li>
+                <li>Exact sleep hours and sleep cycle data</li>
+                <li>Water glass counts and activity details</li>
+                <li>Logged physical symptoms and severity tags</li>
+                <li>All Bloom cycle dates, flow volume, and PCOS journal notes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI CONTROLS -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-sm text-gray-900">AI Privacy Controls</h3>
+          
+          <div class="flex items-center justify-between py-2 border-b border-gray-100">
+            <div class="pr-3">
+              <span class="font-semibold text-xs text-gray-800 block">Include Bloom cycle data in AI Summaries</span>
+              <span class="text-[11px] text-gray-400">Default: Excluded. We never send cycle notes to LLM without explicit opt-in.</span>
+            </div>
+            <input type="checkbox" id="settingToggleBloomAI" class="w-5 h-5 accent-burgundy cursor-pointer">
+          </div>
+        </div>
+
+        <!-- DATA PORTABILITY & ERASURE (DPDP ACT 2023 & ABDM COMPLIANT) -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-sm text-gray-900">Data Portability & Erasure (DPDP Act 2023)</h3>
+          <p class="text-xs text-gray-500">
+            In compliance with India's Digital Personal Data Protection Act (DPDPA 2023) and ABDM standards, you have the absolute right to export your complete health records or permanently delete them.
+          </p>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="window.strealthExportAllData()" class="py-2.5 px-3 bg-burgundy text-white font-bold text-xs rounded-xl shadow-xs hover:opacity-90 transition-all flex items-center justify-center gap-1.5">
+              📥 Export All Data (JSON)
+            </button>
+            <button type="button" onclick="window.strealthPurgeAllData()" class="py-2.5 px-3 bg-red-50 text-red-700 border border-red-200 font-bold text-xs rounded-xl hover:bg-red-100 transition-all flex items-center justify-center gap-1.5">
+              🗑️ Purge & Erase Records
+            </button>
+          </div>
+
+          <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-[11px] text-blue-900 leading-relaxed">
+            🛡️ <strong>Zero Cloud Exposure:</strong> All cycles, vitals, food logs, and journals reside strictly on-device in browser sandbox storage. No third-party ad networks or unencrypted endpoints have access.
+          </div>
+        </div>
+
+        <!-- ACCOUNT SESSION & REAL OTP GATEWAY -->
+        <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+          <h3 class="font-heading font-bold text-sm text-gray-900">Account & Real OTP Delivery</h3>
+          <p class="text-xs text-gray-500">
+            Manage your login session or connect your SMS/Email gateway (Fast2SMS, 2Factor, Twilio, or Gmail SMTP) for direct real-device OTP delivery.
+          </p>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="window.strealthAuth.openGatewaySettings()" class="py-2.5 px-3 bg-gray-900 hover:bg-black text-white font-bold text-xs rounded-xl shadow-xs transition-all">
+              ⚙️ OTP Gateway
+            </button>
+            <button type="button" onclick="window.strealthAuth.logout()" class="py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs rounded-xl transition-all">
+              🚪 Log Out
+            </button>
+          </div>
+        </div>
+
+        <!-- DISCLAIMER REAFFIRMATION -->
+        <div class="p-4 bg-gray-50 rounded-2xl border border-gray-200 text-center">
+          <p class="text-xs text-gray-500">
+            Strealth · Social Wellness & Health Twin<br>
+            <span class="font-semibold">Tagline:</span> Connect. Share. Care.
+          </p>
+        </div>
+
+      </section>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-sm bg-white border-t border-gray-100 shadow-2xl z-20">
+      <div class="flex items-center justify-around py-1">
+    
+        <!-- 1: Gather (Default Social Media Interface) -->
+        <button data-view-target="social" class="nav-item flex-1 flex flex-col items-center py-1.5 px-0.5 text-[10px] text-gray-400 transition-colors min-w-0 active" title="Gather Social Feed, Stories & Inbox">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="truncate font-semibold">Gather</span>
+        </button>
+
+        <!-- 2: Daily Check-in & Living Health Twin -->
+        <button data-view-target="home" class="nav-item flex-1 flex flex-col items-center py-1.5 px-0.5 text-[10px] text-gray-400 transition-colors min-w-0" title="Daily Check-in & Health Twin">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span class="truncate font-semibold">Check-in</span>
+        </button>
+
+        <!-- 3: Whisper Camera, Snap Streaks & Anon Chat -->
+        <button data-view-target="whisper" class="nav-item flex-1 flex flex-col items-center py-1 px-0.5 text-[10px] text-gray-400 transition-colors min-w-0 relative group" title="Whisper Camera, Snap Streaks & Anon Chat">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-orange-500 via-rose to-burgundy text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform -mt-3 border-2 border-white">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <div class="flex items-center space-x-0.5 mt-0.5">
+            <span class="truncate font-extrabold text-orange-600">Whisper</span>
+          </div>
+        </button>
+
+        <!-- 4: Twin AI (Unified Health Twin Companion) -->
+        <button data-view-target="aihealth" class="nav-item flex-1 flex flex-col items-center py-1.5 px-0.5 text-[10px] text-gray-400 transition-colors min-w-0" title="Twin AI Companion & Intelligence">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          <span class="truncate font-semibold">Twin AI</span>
+        </button>
+
+        <!-- 5 (Female profiles only): Bloom Women's Wellness & Cycle Sync -->
+        <button id="navBloomBtn" data-view-target="bloom" class="nav-item flex-1 flex flex-col items-center py-1.5 px-0.5 text-[10px] text-gray-400 transition-colors min-w-0" title="Bloom Women's Wellness & Cycle Sync">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          <span class="truncate font-semibold">Bloom</span>
+        </button>
+
+        <!-- 6 (All users, replaces Anon Chat slot): Instagram-Style Profile (Followers / Following) -->
+        <button id="navProfileBtn" data-view-target="profile" class="nav-item flex-1 flex flex-col items-center py-1.5 px-0.5 text-[10px] text-gray-400 transition-colors min-w-0" title="My Profile, Followers & Following">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span class="truncate font-semibold">Profile</span>
+        </button>
+
+      </div>
+    </nav>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODALS (Check-in, Level Up, AI Summary, Share, Script)  -->
+  <!-- ======================================================= -->
+
+  <!-- MODAL 1: DAILY CHECK-IN FORM (Screen 1 & 5.2) -->
+  <div id="checkinModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-3">
+    <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4 animate-in slide-in-from-bottom-4">
+      <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+        <div>
+          <span class="text-xs font-bold text-burgundy uppercase tracking-wider">Pulse Check-in</span>
+          <h3 class="font-heading font-extrabold text-lg text-gray-900">How are you today?</h3>
+        </div>
+        <button id="closeCheckinModalBtn" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200">
+          ✕
+        </button>
+      </div>
+
+      <!-- 🎤 VOICE CHECK-IN SECTION (Web Speech API + Hinglish Parsing) -->
+      <div id="voiceCheckinContainer" class="p-3.5 bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50 rounded-2xl border-2 border-rose-200 shadow-xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="text-base">🎙️</span>
+            <div>
+              <h4 class="font-heading font-extrabold text-xs text-rose-900">Voice Check-in</h4>
+              <p class="text-[10px] text-gray-500">Just speak your day in English or Hinglish</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-1.5 text-[11px]">
+            <!-- Language Toggle (en-IN / hi-IN) -->
+            <button type="button" id="voiceLangToggleBtn" onclick="window.voiceCheckinEngine.toggleLanguage()" class="px-2 py-0.5 rounded-lg bg-white border border-rose-200 text-rose-800 font-bold hover:bg-rose-100 transition-all shadow-2xs" title="Toggle English/Hindi">
+              🇮🇳 en-IN
+            </button>
+            <!-- Mute / Unmute Twin Speech Synthesis -->
+            <button type="button" id="voiceMuteToggleBtn" onclick="window.voiceCheckinEngine.toggleMute()" class="px-2 py-0.5 rounded-lg bg-white border border-gray-200 text-gray-600 hover:text-burgundy transition-all" title="Toggle Twin Voice Feedback">
+              🔊
+            </button>
+          </div>
+        </div>
+
+        <!-- Big Mic Tap Button -->
+        <button type="button" id="voiceMicMainBtn" onclick="window.voiceCheckinEngine.toggleListening()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-rose-500 to-burgundy text-white font-bold text-xs shadow-sm hover:from-rose-600 hover:to-burgundy-dark transition-all flex items-center justify-center space-x-2 active:scale-98">
+          <span id="voiceMicIcon" class="text-base">🎤</span>
+          <span id="voiceMicLabel">Tap and Speak Check-in</span>
+        </button>
+
+        <!-- Listening / Wave Pulse Indicator (Hidden when idle) -->
+        <div id="voiceListeningBar" class="hidden flex items-center justify-between px-3 py-1.5 bg-rose-100/80 rounded-xl border border-rose-300 text-rose-900 text-xs font-semibold animate-pulse">
+          <div class="flex items-center space-x-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping"></span>
+            <span>Listening... Speak now (say "done" when finished)</span>
+          </div>
+          <button type="button" onclick="window.voiceCheckinEngine.stopListening()" class="text-[10px] px-2 py-0.5 rounded bg-white text-rose-700 font-bold border border-rose-300">Stop</button>
+        </div>
+
+        <!-- Transcript & Enter / Apply Box (Shows what was heard, with Enter / Apply button) -->
+        <div id="voiceTranscriptWrapper" class="space-y-1.5">
+          <div class="flex space-x-1.5">
+            <input type="text" id="voiceTranscriptInput" oninput="window.voiceCheckinEngine.parseAndPreview(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();window.voiceCheckinEngine.applyToForm();}" placeholder="Spoken text appears here (or type e.g. Slept 6h, glasses 4, walk 30m)..." class="flex-1 px-3 py-1.5 rounded-xl border border-rose-200 bg-white text-xs font-medium focus:ring-2 focus:ring-burgundy outline-none shadow-2xs">
+            <button type="button" id="voiceApplyBtn" onclick="window.voiceCheckinEngine.applyToForm()" class="px-3 py-1.5 rounded-xl bg-rose text-white font-bold text-xs hover:bg-rose-dark transition-all flex items-center space-x-1 shadow-2xs whitespace-nowrap active:scale-95" title="Apply voice values to form (Enter)">
+              <span>✓</span>
+              <span>Apply (Enter)</span>
+            </button>
+          </div>
+
+          <!-- Detected Chips Preview Bar -->
+          <div id="voiceDetectedChips" class="flex flex-wrap gap-1 text-[10px] min-h-[20px]">
+            <span class="text-gray-400 italic">Speak or click a sample to see detected health parameters</span>
+          </div>
+        </div>
+
+        <!-- Sample Speech Quick-Test Pills (for easy testing with/without mic) -->
+        <div class="pt-1.5 border-t border-rose-200/60 flex items-center justify-between text-[10px] text-gray-500">
+          <span class="font-bold text-rose-900 shrink-0">Try samples:</span>
+          <div class="flex space-x-1 overflow-x-auto pl-1">
+            <button type="button" onclick="document.getElementById('voiceTranscriptInput').value='I feel great, slept 7 and a half hours, drank 6 glasses of water, walked 30 minutes'; window.voiceCheckinEngine.parseAndPreview(document.getElementById('voiceTranscriptInput').value); window.voiceCheckinEngine.applyToForm();" class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-gray-700 hover:border-burgundy whitespace-nowrap">English Sample</button>
+            <button type="button" onclick="document.getElementById('voiceTranscriptInput').value='sadhe saat ghante soya, paanch glass paani, bohot accha mood, headache hai'; window.voiceCheckinEngine.parseAndPreview(document.getElementById('voiceTranscriptInput').value); window.voiceCheckinEngine.applyToForm();" class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-gray-700 hover:border-burgundy whitespace-nowrap">Hinglish Sample</button>
+            <button type="button" onclick="document.getElementById('voiceTranscriptInput').value='slept 6 hours, glasses 4, walk 20 minutes, feeling good'; window.voiceCheckinEngine.parseAndPreview(document.getElementById('voiceTranscriptInput').value); window.voiceCheckinEngine.applyToForm();" class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-gray-700 hover:border-burgundy whitespace-nowrap">Short Sample</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="dailyCheckinForm" class="space-y-4">
+        
+        <!-- 1. Mood Picker (5 dots/emojis per Deck Screen 1) -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-2">Select Your Mood</label>
+          <div class="grid grid-cols-5 gap-2 text-center">
+            <button type="button" class="mood-select-btn p-3 rounded-2xl bg-card-bg border border-gray-200 text-2xl flex flex-col items-center justify-center transition-all" data-mood="1">
+              <span>😞</span>
+              <span class="text-[10px] text-gray-500 mt-1">Low</span>
+            </button>
+            <button type="button" class="mood-select-btn p-3 rounded-2xl bg-card-bg border border-gray-200 text-2xl flex flex-col items-center justify-center transition-all" data-mood="2">
+              <span>🙁</span>
+              <span class="text-[10px] text-gray-500 mt-1">Meh</span>
+            </button>
+            <button type="button" class="mood-select-btn p-3 rounded-2xl bg-card-bg border border-gray-200 text-2xl flex flex-col items-center justify-center transition-all" data-mood="3">
+              <span>😐</span>
+              <span class="text-[10px] text-gray-500 mt-1">Okay</span>
+            </button>
+            <button type="button" class="mood-select-btn p-3 rounded-2xl bg-card-bg border border-gray-200 text-2xl flex flex-col items-center justify-center transition-all active ring-2 ring-burgundy" data-mood="4">
+              <span>🙂</span>
+              <span class="text-[10px] text-gray-500 mt-1 font-bold">Good</span>
+            </button>
+            <button type="button" class="mood-select-btn p-3 rounded-2xl bg-card-bg border border-gray-200 text-2xl flex flex-col items-center justify-center transition-all" data-mood="5">
+              <span>😄</span>
+              <span class="text-[10px] text-gray-500 mt-1">Great</span>
+            </button>
+          </div>
+          <input type="hidden" id="inputMoodVal" value="4">
+          <input type="text" id="inputMoodNote" placeholder="Optional one-line reflection (e.g. energized after morning coffee)" class="w-full mt-2 p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none">
+        </div>
+
+        <!-- 2. Sleep Hours (Slider 0-12, step 0.5) -->
+        <div>
+          <div class="flex justify-between items-center text-xs font-bold text-gray-700 mb-1">
+            <span>Sleep Duration</span>
+            <span id="displaySleepVal" class="text-burgundy font-extrabold text-sm">7.5 h</span>
+          </div>
+          <input type="range" id="inputSleep" min="0" max="12" step="0.5" value="7.5" class="w-full accent-burgundy cursor-pointer">
+          <div class="flex justify-between text-[10px] text-gray-400 mt-0.5">
+            <span>0h</span>
+            <span>Target: 7.0h+</span>
+            <span>12h</span>
+          </div>
+        </div>
+
+        <!-- 3. Hydration (Water Stepper +/- default 8) -->
+        <div>
+          <div class="flex justify-between items-center text-xs font-bold text-gray-700 mb-1.5">
+            <span>Hydration (Glasses)</span>
+            <span class="text-xs text-gray-400">Target: 8 glasses</span>
+          </div>
+          <div class="flex items-center space-x-3 bg-card-bg p-2 rounded-2xl border border-gray-200">
+            <button type="button" id="waterMinusBtn" class="w-10 h-10 rounded-xl bg-white border border-gray-300 font-bold text-lg flex items-center justify-center shadow-xs active:scale-95">
+              -
+            </button>
+            <div class="flex-1 text-center">
+              <span id="displayWaterVal" class="text-2xl font-heading font-extrabold text-gray-900">6</span>
+              <span class="text-xs text-gray-400 ml-1">/ 8</span>
+            </div>
+            <button type="button" id="waterPlusBtn" class="w-10 h-10 rounded-xl bg-white border border-gray-300 font-bold text-lg flex items-center justify-center shadow-xs active:scale-95">
+              +
+            </button>
+          </div>
+          <input type="hidden" id="inputWater" value="6">
+        </div>
+
+        <!-- 4. Activity Minutes & Type Chip -->
+        <div>
+          <div class="flex justify-between items-center text-xs font-bold text-gray-700 mb-1.5">
+            <span>Active Movement (Minutes)</span>
+            <span class="text-xs text-gray-400">Goal: 20m+</span>
+          </div>
+          <input type="number" id="inputActivityMinutes" min="0" max="180" value="30" class="w-full p-2.5 rounded-xl border border-gray-200 text-sm font-semibold focus:ring-2 focus:ring-burgundy outline-none">
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" class="activity-type-chip px-3 py-1 rounded-xl text-xs font-medium border border-gray-200 bg-burgundy text-white transition-all" data-type="walk">Walk 🚶‍♀️</button>
+            <button type="button" class="activity-type-chip px-3 py-1 rounded-xl text-xs font-medium border border-gray-200 bg-white text-gray-700 transition-all" data-type="gym">Gym 🏋️‍♀️</button>
+            <button type="button" class="activity-type-chip px-3 py-1 rounded-xl text-xs font-medium border border-gray-200 bg-white text-gray-700 transition-all" data-type="yoga">Yoga 🧘‍♀️</button>
+            <button type="button" class="activity-type-chip px-3 py-1 rounded-xl text-xs font-medium border border-gray-200 bg-white text-gray-700 transition-all" data-type="sport">Sport 🏸</button>
+            <button type="button" class="activity-type-chip px-3 py-1 rounded-xl text-xs font-medium border border-gray-200 bg-white text-gray-700 transition-all" data-type="other">Other ✨</button>
+          </div>
+          <input type="hidden" id="inputActivityType" value="walk">
+        </div>
+
+        <!-- 5. Symptom Journal (Optional chips) -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">Symptoms Journal (Optional)</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="symptom-tag-chip px-2.5 py-1 rounded-xl text-xs border border-gray-200 bg-white text-gray-600 transition-all" data-symptom="headache">Headache</button>
+            <button type="button" class="symptom-tag-chip px-2.5 py-1 rounded-xl text-xs border border-gray-200 bg-white text-gray-600 transition-all" data-symptom="fatigue">Fatigue</button>
+            <button type="button" class="symptom-tag-chip px-2.5 py-1 rounded-xl text-xs border border-gray-200 bg-white text-gray-600 transition-all" data-symptom="cramps">Cramps</button>
+            <button type="button" class="symptom-tag-chip px-2.5 py-1 rounded-xl text-xs border border-gray-200 bg-white text-gray-600 transition-all" data-symptom="nausea">Nausea</button>
+            <button type="button" class="symptom-tag-chip px-2.5 py-1 rounded-xl text-xs border border-gray-200 bg-white text-gray-600 transition-all" data-symptom="stress">Stress</button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-burgundy hover:bg-burgundy-dark text-white font-heading font-bold text-sm shadow-md transition-all">
+          Save Daily Check-in ✨
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LEVEL UP MOMENT (Screen 2 from Pitch Deck!) -->
+  <div id="levelUpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl relative animate-in zoom-in-95 border-2 border-gold">
+      
+      <span class="text-xs uppercase font-extrabold text-gold tracking-widest block">Milestone Unlocked!</span>
+      <h2 class="font-heading font-extrabold text-3xl text-burgundy mt-1">Level up!</h2>
+
+      <!-- Twin in new stage (Flyer) -->
+      <div id="levelUpTwinSlot" class="my-4 flex justify-center items-center">
+        <!-- SVG rendered here -->
+      </div>
+
+      <h3 id="levelUpStageName" class="font-heading font-extrabold text-2xl text-gray-900">
+        Flyer
+      </h3>
+
+      <p id="levelUpScoreLine" class="text-sm font-semibold text-gray-600 mt-1">
+        Score 68 · 7 days logged
+      </p>
+
+      <p class="text-xs text-gray-500 mt-2 px-4 leading-relaxed">
+        Your consistent habit tracking gave your Health Twin full soaring wings! Celebrate your win with friends.
+      </p>
+
+      <div class="mt-6 space-y-2">
+        <button id="levelUpShareBtn" class="w-full py-3.5 rounded-2xl bg-burgundy hover:bg-burgundy-dark text-white font-heading font-bold text-sm shadow-md transition-all">
+          Share this win 🎉
+        </button>
+        <button id="closeLevelUpModalBtn" class="w-full py-2.5 text-xs font-semibold text-gray-400 hover:text-gray-600">
+          Dismiss for now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SHARE A WIN (Screen 4 from Pitch Deck!) -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+        <h3 class="font-heading font-extrabold text-lg text-gray-900">Share a win</h3>
+        <button id="closeShareModalBtn" class="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+      </div>
+
+      <!-- Preview of Achievement Card (No raw health data!) -->
+      <div class="bg-card-bg rounded-2xl p-4 border border-[#ece8e3] flex items-center justify-between shadow-xs">
+        <div>
+          <span class="text-[10px] font-bold text-gold uppercase tracking-wider">Strealth Achievement</span>
+          <h4 id="shareCardTitle" class="font-heading font-extrabold text-base text-burgundy mt-0.5">7-day streak</h4>
+          <span id="shareCardStage" class="text-xs font-semibold text-gray-700 block mt-1">Stage 3 · Flyer</span>
+        </div>
+        <div id="shareCardTwinPreview" class="w-16 h-16 flex items-center justify-center">
+          <!-- Twin SVG -->
+        </div>
+      </div>
+
+      <!-- Selective Audience Picker -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-gray-700">Visible to</label>
+        <div class="space-y-1.5 text-xs">
+          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
+            <input type="radio" name="shareAudience" value="Only me" class="accent-burgundy">
+            <span class="font-medium text-gray-800">Only me (Private milestone)</span>
+          </label>
+          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl border border-burgundy/40 bg-burgundy/5 cursor-pointer">
+            <input type="radio" name="shareAudience" value="Close friends" checked class="accent-burgundy">
+            <span class="font-bold text-burgundy">Close friends (Recommended)</span>
+          </label>
+          <label class="flex items-center space-x-2.5 p-2.5 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50">
+            <input type="radio" name="shareAudience" value="All friends" class="accent-burgundy">
+            <span class="font-medium text-gray-800">All friends in Gather</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Privacy Reassurance (Deck requirement) -->
+      <div class="bg-gray-50 p-2.5 rounded-xl flex items-center space-x-2 border border-gray-200">
+        <span class="text-sm">🔒</span>
+        <span class="text-xs text-gray-600 font-medium">Health data stays private. Raw mood, sleep, symptoms and cycle logs are never exposed.</span>
+      </div>
+
+      <button id="publishShareBtn" class="w-full py-3 rounded-2xl bg-burgundy hover:bg-burgundy-dark text-white font-heading font-bold text-sm shadow-md transition-all">
+        Post to Feed
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 4: AI WEEKLY SUMMARY (Screen 3 from Pitch Deck!) -->
+  <div id="aiSummaryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+        <div class="flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+          <h3 class="font-heading font-extrabold text-lg text-gray-900">Weekly summary</h3>
+        </div>
+        <button id="closeAISummaryModalBtn" class="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+      </div>
+
+      <!-- Loading State with Step-by-Step Guardrail Feedback -->
+      <div id="aiSummaryLoadingState" class="py-8 text-center space-y-4">
+        <div class="w-14 h-14 border-4 border-burgundy/20 border-t-burgundy rounded-full animate-spin mx-auto"></div>
+        <div>
+          <h4 class="font-heading font-bold text-sm text-gray-900">Generating AI Weekly Summary</h4>
+          <p id="aiLoadingStepText" class="text-xs text-gray-500 mt-1">Gathering last 7 days of Pulse logs...</p>
+        </div>
+        <div class="w-48 h-2 bg-gray-100 rounded-full mx-auto overflow-hidden">
+          <div id="aiLoadingProgressBar" class="h-full bg-gold transition-all duration-300" style="width: 25%;"></div>
+        </div>
+      </div>
+
+      <!-- Generated AI Content -->
+      <div id="aiSummaryContentState" class="hidden pt-4 space-y-4">
+        
+        <!-- Headline -->
+        <div class="p-3.5 bg-burgundy/5 rounded-2xl border border-burgundy/15">
+          <span class="text-[10px] font-bold text-burgundy uppercase tracking-wider block">Key Finding</span>
+          <p id="aiHeadlineText" class="font-heading font-bold text-base text-burgundy mt-0.5">
+            "You felt best on days you slept 7+ hours."
+          </p>
+        </div>
+
+        <!-- Highlights -->
+        <div>
+          <h4 class="font-heading font-bold text-xs text-gray-700 uppercase tracking-wider mb-2">Weekly Highlights</h4>
+          <ul id="aiHighlightsList" class="space-y-2">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+
+        <!-- Patterns -->
+        <div>
+          <h4 class="font-heading font-bold text-xs text-gray-700 uppercase tracking-wider mb-2">Observed Patterns</h4>
+          <ul id="aiPatternsList" class="space-y-2">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+
+        <!-- Gentle Suggestion Tip Box (Deck Screen 3) -->
+        <div class="p-3.5 bg-gold/15 rounded-2xl border border-gold/30 flex items-start space-x-2.5">
+          <span class="text-lg leading-none">💡</span>
+          <div>
+            <span class="text-xs font-bold text-yellow-900 block">Habit Micro-Tip</span>
+            <p id="aiGentleTipText" class="text-xs text-yellow-950 mt-0.5 leading-relaxed">
+              Tip: Add a short walk in the afternoon to refresh focus.
+            </p>
+          </div>
+        </div>
+
+        <!-- Mandatory Disclaimer (Section 5.6 & 11) -->
+        <div class="pt-3 border-t border-gray-100 flex items-start space-x-2">
+          <span class="text-xs text-gray-400">ℹ️</span>
+          <p id="aiDisclaimerText" class="text-[10px] text-gray-400 leading-normal">
+            Strealth offers wellness observations, not medical diagnoses. Talk to a doctor for medical concerns.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: 3-MINUTE HACKATHON PITCH SCRIPT ASSISTANT (For user during live demo!) -->
+  <div id="pitchScriptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+        <div>
+          <span class="text-xs font-bold text-burgundy uppercase tracking-wider">Strealth Demo Coach</span>
+          <h3 class="font-heading font-extrabold text-lg text-gray-900">3-Minute Demo Script (Top to Bottom)</h3>
+        </div>
+        <button id="closePitchScriptModalBtn" class="text-gray-400 hover:text-gray-600 text-sm">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs leading-relaxed">
+        <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+          <span class="font-bold text-burgundy block mb-0.5">⏱️ 0:00 - 0:20 | The Hook</span>
+          <p class="text-gray-700 italic">"Good morning judges! Health apps today give you overwhelming numbers and reminders. Social media gives you entertainment. Nobody makes wellness feel fun and supportive. That's why we built <strong>Strealth: Connect. Share. Care.</strong> Health apps give you charts; we give you a living Health Twin."</p>
+        </div>
+
+        <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+          <span class="font-bold text-burgundy block mb-0.5">⏱️ 0:20 - 1:00 | Pulse Daily Check-in</span>
+          <p class="text-gray-700">"Meet Archi, a 21-year-old student. Notice her Health Twin is in Stage 2 (Fledgling). Let's log today's check-in: Mood Great, Sleep 7.5h, Water 6 glasses, Activity 30m. Tap Save."</p>
+        </div>
+
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+          <span class="font-bold text-amber-900 block mb-0.5">⏱️ 1:00 - 1:30 | The Live Evolution ("Level up!")</span>
+          <p class="text-amber-900">"Boom! The moment today is logged, Archi's consistency crosses 7 days, score jumps to 68, and her Twin evolves to <strong>Flyer</strong> with majestic wings! This turns invisible wellness habits into an emotional milestone."</p>
+        </div>
+
+        <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+          <span class="font-bold text-burgundy block mb-0.5">⏱️ 1:30 - 2:00 | AI Weekly Summary</span>
+          <p class="text-gray-700">"Now we tap 'Generate summary'. Our AI synthesizes her 7-day Pulse logs under clinical safety guardrails. Notice the insight: <em>'You felt best on days you slept 7+ hours.'</em> Plus, mandatory medical disclaimers are always enforced."</p>
+        </div>
+
+        <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+          <span class="font-bold text-emerald-900 block mb-0.5">⏱️ 2:00 - 2:30 | Selective Sharing & Privacy</span>
+          <p class="text-emerald-900">"We share her 7-day streak card to 'Close friends'. Look at our privacy vault: only the achievement badge is public. Raw sleep, moods, and Bloom women's cycle data are strictly private and never shared."</p>
+        </div>
+
+        <div class="p-3 bg-card-bg rounded-xl border border-gray-200">
+          <span class="font-bold text-burgundy block mb-0.5">⏱️ 2:30 - 3:00 | Ecosystem Vision & Close</span>
+          <p class="text-gray-700">"Flip over to our roadmap: Gather social feeds, Whisper disappearing messages, and Haven peer communities. Strealth makes wellness a journey, not a chore. Thank you!"</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: CREATE INSTAGRAM PHOTO POST MODAL (Gather) -->
+  <div id="gatherCreatePostModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" style="background:rgba(15,10,12,0.72);backdrop-filter:blur(6px);">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl space-y-3.5 my-auto" style="max-height:92vh;overflow-y:auto;">
+      <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+        <div class="flex items-center space-x-2">
+          <span style="font-size:18px;">📸</span>
+          <div>
+            <h3 class="font-heading font-extrabold text-base text-gray-900 leading-tight">Create Photo Post</h3>
+            <p style="font-size:10px;color:#7b6f74;">Upload photo & write a caption for your circle</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.gatherSocialEngine.closeCreatePostModal()" style="width:30px;height:30px;border-radius:50%;background:#f4f0f1;color:#555;border:none;font-weight:700;cursor:pointer;">✕</button>
+      </div>
+
+      <form onsubmit="window.gatherSocialEngine.submitNewPost(event)" class="space-y-3">
+        <!-- Photo Preview Stage -->
+        <div id="gatherPostPreviewBox" style="position:relative;width:100%;height:240px;border-radius:18px;overflow:hidden;background:#161114;border:2px dashed #e2d4d9;display:flex;align-items:center;justify-content:center;">
+          <img id="gatherPostImgPreview" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" alt="Post preview">
+          <video id="gatherPostVideoElement" class="hidden" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"></video>
+
+          <label id="gatherPostEmptyStage" for="gatherPostFileInput" style="position:relative;z-index:2;text-align:center;color:#f5eef0;cursor:pointer;padding:18px;">
+            <span style="display:inline-flex;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.12);align-items:center;justify-content:center;font-size:24px;margin-bottom:8px;">🖼️</span>
+            <span style="display:block;font-size:13px;font-weight:800;">Tap to Upload Photo</span>
+            <span style="display:block;font-size:11px;color:#cbbec3;margin-top:2px;">JPG, PNG or Camera Snapshot</span>
+          </label>
+
+          <button id="gatherPostCaptureBtn" type="button" onclick="window.gatherSocialEngine.capturePostCameraPhoto()" class="hidden"
+                  style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:10;background:#ffffff;color:#1b1517;font-weight:800;font-size:12px;padding:8px 18px;border-radius:999px;border:none;box-shadow:0 6px 16px rgba(0,0,0,0.35);cursor:pointer;">
+            📸 Capture Photo
+          </button>
+
+          <button id="gatherPostClearMediaBtn" type="button" onclick="window.gatherSocialEngine.clearPostMedia()" class="hidden"
+                  style="position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,0.65);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);cursor:pointer;">
+            Change
+          </button>
+        </div>
+
+        <input type="file" id="gatherPostFileInput" accept="image/*" class="hidden" onchange="window.gatherSocialEngine.handlePostFileSelected(event)">
+
+        <!-- Upload / Camera Quick Controls -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <label for="gatherPostFileInput" style="background:#faf7f8;border:1px solid #eadfe3;border-radius:12px;padding:9px 10px;text-align:center;font-weight:700;color:#4a2030;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+            <span>📁</span><span>Gallery Photo</span>
+          </label>
+          <button type="button" onclick="window.gatherSocialEngine.startPostCamera()" style="background:#faf7f8;border:1px solid #eadfe3;border-radius:12px;padding:9px 10px;font-weight:700;color:#7a1f3d;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+            <span>📷</span><span>Take Photo</span>
+          </button>
+        </div>
+
+        <!-- Photo Filter Chips -->
+        <div>
+          <label style="display:block;font-size:11px;font-weight:700;color:#5d5156;margin-bottom:5px;">Photo Tone</label>
+          <div id="gatherPostFilterChips" class="flex space-x-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" onclick="window.gatherSocialEngine.setPostFilter('none', this)" class="ig-filter-chip active">Original</button>
+            <button type="button" onclick="window.gatherSocialEngine.setPostFilter('saturate(1.25) contrast(1.06) brightness(1.04)', this)" class="ig-filter-chip">Vibrant</button>
+            <button type="button" onclick="window.gatherSocialEngine.setPostFilter('sepia(0.28) saturate(1.3) brightness(1.05)', this)" class="ig-filter-chip">Golden Hour</button>
+            <button type="button" onclick="window.gatherSocialEngine.setPostFilter('contrast(1.16) brightness(0.95) saturate(0.85)', this)" class="ig-filter-chip">Moody</button>
+            <button type="button" onclick="window.gatherSocialEngine.setPostFilter('grayscale(1) contrast(1.15)', this)" class="ig-filter-chip">B&W</button>
+          </div>
+        </div>
+
+        <!-- Caption Field -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-gray-700">Caption</label>
+            <span style="font-size:10px;color:#9b8e93;">Add hashtags or vibe</span>
+          </div>
+          <textarea id="inputGatherCaption" rows="2" placeholder="Write a caption for your post... ✨" required 
+                    class="w-full p-3 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none"></textarea>
+          <div class="flex flex-wrap gap-1 mt-1.5">
+            <button type="button" onclick="window.gatherSocialEngine.appendPostTag('#MorningGlow ✨')" style="font-size:10px;padding:3px 8px;border-radius:999px;background:#fdf2f5;color:#7a1f3d;border:1px solid #f4cfd9;font-weight:600;cursor:pointer;">+ #MorningGlow</button>
+            <button type="button" onclick="window.gatherSocialEngine.appendPostTag('#SelfCareSunday 🌿')" style="font-size:10px;padding:3px 8px;border-radius:999px;background:#fdf2f5;color:#7a1f3d;border:1px solid #f4cfd9;font-weight:600;cursor:pointer;">+ #SelfCareSunday</button>
+            <button type="button" onclick="window.gatherSocialEngine.appendPostTag('#DailyMove 🏃‍♀️')" style="font-size:10px;padding:3px 8px;border-radius:999px;background:#fdf2f5;color:#7a1f3d;border:1px solid #f4cfd9;font-weight:600;cursor:pointer;">+ #DailyMove</button>
+          </div>
+        </div>
+
+        <!-- Location + Circle Topic -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">Location</label>
+            <input type="text" id="inputGatherLocation" placeholder="e.g. Home Studio" 
+                   class="w-full p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">Feed Tag</label>
+            <select id="selectGatherTopic" class="w-full p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none">
+              <option value="lifestyle">✨ Lifestyle</option>
+              <option value="nutrition">🥗 Meals & Glow</option>
+              <option value="fitness">🧘 Movement</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Audience -->
+        <div class="flex space-x-2 text-xs">
+          <label class="flex items-center space-x-1.5 p-2 rounded-xl border border-burgundy/40 bg-burgundy/5 flex-1 cursor-pointer">
+            <input type="radio" name="gatherAudience" value="Close friends" checked class="accent-burgundy">
+            <span class="font-bold text-burgundy text-[11px]">Close friends</span>
+          </label>
+          <label class="flex items-center space-x-1.5 p-2 rounded-xl border border-gray-200 flex-1 cursor-pointer hover:bg-gray-50">
+            <input type="radio" name="gatherAudience" value="All friends" class="accent-burgundy">
+            <span class="font-medium text-gray-700 text-[11px]">All friends</span>
+          </label>
+        </div>
+
+        <button type="submit" style="width:100%;padding:12px;border-radius:16px;background:linear-gradient(135deg,#5c142c,#8a1f44,#c23b68);color:#fff;font-weight:800;font-size:13px;border:none;box-shadow:0 8px 18px rgba(92,20,44,0.28);cursor:pointer;">
+          Share Post 📸
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GATHER 24h INSTAGRAM STORY CREATOR (Gallery Media + Dedicated Camera) -->
+  <div id="gatherStoryCreatorModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl relative space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+        <div class="flex items-center space-x-2">
+          <span class="text-lg">📸</span>
+          <div>
+            <h3 class="font-heading font-extrabold text-base text-gray-900 leading-tight">Create 24h Story</h3>
+            <p class="text-[10px] text-gray-400">Share your wellness moment with your circle</p>
+          </div>
+        </div>
+        <button onclick="window.gatherSocialEngine.closeStoryCreatorModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Live Story Visual Preview (Instagram 3:4 / 9:16 Card) -->
+      <div class="relative w-full rounded-2xl overflow-hidden shadow-md border-2 border-gray-100 bg-black flex flex-col justify-between p-4 text-white" style="height:360px;">
+        <!-- Live Image Preview (when file/camera selected) -->
+        <img id="gatherStoryImgPreview" class="absolute inset-0 w-full h-full object-cover hidden z-0">
+        
+        <!-- Live Video Element (when camera active) -->
+        <video id="gatherStoryVideoElement" class="absolute inset-0 w-full h-full object-cover hidden z-0" autoplay playsinline muted></video>
+
+        <!-- Gradient Aesthetic Fallback -->
+        <div id="gatherStoryGradientBg" class="absolute inset-0 w-full h-full bg-gradient-to-br from-burgundy via-rose to-amber-600 z-0 flex items-center justify-center p-4"></div>
+
+        <!-- Top Preview Overlay -->
+        <div class="relative z-10 flex items-center justify-between">
+          <div class="flex items-center space-x-2 bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20">
+            <span class="w-5 h-5 rounded-full bg-burgundy text-white flex items-center justify-center font-bold text-[10px]">Y</span>
+            <span class="text-xs font-bold">You</span>
+            <span class="text-[10px] text-white/70">· Story</span>
+          </div>
+          <span id="gatherStoryStickerBadge" class="bg-white/20 backdrop-blur-md text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full border border-white/30">
+            💧 Hydration Streak
+          </span>
+        </div>
+
+        <!-- Center / Bottom Caption Overlay -->
+        <div class="relative z-10 my-auto text-center px-2">
+          <p id="gatherStoryCaptionOverlay" class="font-heading font-extrabold text-base leading-snug bg-black/40 backdrop-blur-xs p-3 rounded-2xl border border-white/20 shadow-sm">
+            Your wellness story caption appears here...
+          </p>
+        </div>
+
+        <!-- Camera Capture Button Overlay (Visible only when camera active) -->
+        <button id="gatherStoryCaptureBtn" type="button" onclick="window.gatherSocialEngine.captureStoryCameraPhoto()" 
+                class="hidden relative z-20 w-full py-2.5 rounded-xl bg-white text-gray-900 font-extrabold text-xs shadow-lg hover:bg-gray-100 transition-all flex items-center justify-center space-x-1.5 active:scale-95">
+          <span>📸</span>
+          <span>Snap Photo</span>
+        </button>
+      </div>
+
+      <!-- Media & Camera Buttons -->
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <!-- Gallery File Upload Button -->
+        <label for="gatherStoryFileInput" class="py-2.5 px-3 bg-card-bg hover:bg-purple-50 text-gray-800 hover:text-burgundy font-bold rounded-xl border border-gray-200 text-center cursor-pointer transition-all flex items-center justify-center space-x-1.5 shadow-2xs">
+          <span>📁</span>
+          <span>From Gallery</span>
+          <input type="file" id="gatherStoryFileInput" accept="image/*" class="hidden" onchange="window.gatherSocialEngine.handleStoryFileSelected(event)">
+        </label>
+
+        <!-- Dedicated Story Camera Button -->
+        <button type="button" onclick="window.gatherSocialEngine.startStoryCamera()" class="py-2.5 px-3 bg-card-bg hover:bg-rose-50 text-gray-800 hover:text-rose font-bold rounded-xl border border-gray-200 transition-all flex items-center justify-center space-x-1.5 shadow-2xs">
+          <span>📷</span>
+          <span>Take Photo</span>
+        </button>
+      </div>
+
+      <!-- Aesthetic Gradient Presets (If text story) -->
+      <div>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1.5">Or Choose Aesthetic Gradient:</label>
+        <div class="flex space-x-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button type="button" onclick="window.gatherSocialEngine.selectStoryGradient('linear-gradient(135deg, #7a1f3d 0%, #d94e34 100%)')" class="w-8 h-8 rounded-full border-2 border-white shadow-2xs flex-shrink-0" style="background: linear-gradient(135deg, #7a1f3d 0%, #d94e34 100%)"></button>
+          <button type="button" onclick="window.gatherSocialEngine.selectStoryGradient('linear-gradient(135deg, #2a9d8f 0%, #1e6f66 100%)')" class="w-8 h-8 rounded-full border-2 border-white shadow-2xs flex-shrink-0" style="background: linear-gradient(135deg, #2a9d8f 0%, #1e6f66 100%)"></button>
+          <button type="button" onclick="window.gatherSocialEngine.selectStoryGradient('linear-gradient(135deg, #e76f51 0%, #d94e34 100%)')" class="w-8 h-8 rounded-full border-2 border-white shadow-2xs flex-shrink-0" style="background: linear-gradient(135deg, #e76f51 0%, #d94e34 100%)"></button>
+          <button type="button" onclick="window.gatherSocialEngine.selectStoryGradient('linear-gradient(135deg, #5c2c77 0%, #a83279 100%)')" class="w-8 h-8 rounded-full border-2 border-white shadow-2xs flex-shrink-0" style="background: linear-gradient(135deg, #5c2c77 0%, #a83279 100%)"></button>
+          <button type="button" onclick="window.gatherSocialEngine.selectStoryGradient('linear-gradient(135deg, #11998e 0%, #38ef7d 100%)')" class="w-8 h-8 rounded-full border-2 border-white shadow-2xs flex-shrink-0" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%)"></button>
+        </div>
+      </div>
+
+      <!-- Story Sticker Badges -->
+      <div>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1.5">Sticker Habit Badge:</label>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button type="button" onclick="window.gatherSocialEngine.selectStoryBadge('💧 Hydration Streak')" data-badge="💧 Hydration Streak" class="story-sticker-chip px-2.5 py-1 rounded-xl border border-burgundy bg-burgundy text-white font-bold transition-all text-[11px]">💧 Water Goal</button>
+          <button type="button" onclick="window.gatherSocialEngine.selectStoryBadge('👟 10k Steps Met')" data-badge="👟 10k Steps Met" class="story-sticker-chip px-2.5 py-1 rounded-xl border border-gray-200 bg-white text-gray-700 font-semibold transition-all text-[11px]">👟 10k Steps</button>
+          <button type="button" onclick="window.gatherSocialEngine.selectStoryBadge('🧘‍♀️ Sunset Yoga Zen')" data-badge="🧘‍♀️ Sunset Yoga Zen" class="story-sticker-chip px-2.5 py-1 rounded-xl border border-gray-200 bg-white text-gray-700 font-semibold transition-all text-[11px]">🧘‍♀️ Yoga Zen</button>
+          <button type="button" onclick="window.gatherSocialEngine.selectStoryBadge('🥑 Clean Fuel Meal')" data-badge="🥑 Clean Fuel Meal" class="story-sticker-chip px-2.5 py-1 rounded-xl border border-gray-200 bg-white text-gray-700 font-semibold transition-all text-[11px]">🥑 Clean Fuel</button>
+          <button type="button" onclick="window.gatherSocialEngine.selectStoryBadge('🐣 Twin Level Up ✨')" data-badge="🐣 Twin Level Up ✨" class="story-sticker-chip px-2.5 py-1 rounded-xl border border-gray-200 bg-white text-gray-700 font-semibold transition-all text-[11px]">🐣 Twin Level Up</button>
+        </div>
+      </div>
+
+      <!-- Caption Input -->
+      <div>
+        <label class="block text-[11px] font-bold text-gray-600 mb-1">Story Caption:</label>
+        <input type="text" id="gatherStoryCaptionInput" oninput="window.gatherSocialEngine.updateStoryCaption(this.value)" 
+               placeholder="Write caption (e.g. 8 glasses done today! 💧✨)..." 
+               class="w-full p-2.5 rounded-xl border border-gray-200 text-xs focus:ring-2 focus:ring-burgundy outline-none font-medium">
+      </div>
+
+      <!-- Publish Button -->
+      <button type="button" onclick="window.gatherSocialEngine.publishStory()" 
+              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose via-burgundy to-burgundy-dark text-white font-heading font-extrabold text-xs shadow-md hover:opacity-95 transition-all flex items-center justify-center space-x-1.5 active:scale-98">
+        <span>✨</span>
+        <span>Share to 24h Story</span>
+      </button>
+
+      <p class="text-[10px] text-gray-400 text-center">
+        ⏳ Disappears automatically after 24 hours · Shared with wellness circle
+      </p>
+
+    </div>
+  </div>
+
+  <!-- MODAL 7: 24h STORY VIEWER MODAL (Instagram-style) -->
+  <div id="storyViewerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
+    <div class="relative w-full max-w-sm h-[520px] rounded-3xl overflow-hidden shadow-2xl flex flex-col justify-between p-5 text-white" id="storyViewerCard">
+      
+      <!-- Progress Bar at top -->
+      <div class="absolute top-3 left-4 right-4 h-1.5 bg-white/30 rounded-full overflow-hidden">
+        <div id="storyProgressBar" class="h-full bg-white rounded-full story-progress-bar" style="width: 0%;"></div>
+      </div>
+
+      <!-- Story Header -->
+      <div class="flex items-center justify-between pt-3">
+        <div class="flex items-center space-x-2.5">
+          <div id="storyViewerAvatar" class="w-9 h-9 rounded-full bg-white/20 border-2 border-white flex items-center justify-center font-bold text-sm">
+            M
+          </div>
+          <div>
+            <h4 id="storyViewerAuthor" class="font-bold text-xs leading-tight">Maya Sharma</h4>
+            <span id="storyViewerTime" class="text-[10px] text-white/70">2h ago</span>
+          </div>
+        </div>
+        <button onclick="window.gatherSocialEngine.closeStoryViewer()" class="w-8 h-8 rounded-full bg-black/40 flex items-center justify-center text-sm hover:bg-black/60">
+          ✕
+        </button>
+      </div>
+
+      <!-- Story Body -->
+      <div class="my-auto text-center space-y-4 px-3">
+        <span id="storyViewerBadge" class="inline-block px-3 py-1 bg-white/20 backdrop-blur-xs rounded-full text-xs font-extrabold uppercase tracking-wider border border-white/30">
+          💧 Hydration Streak
+        </span>
+        <p id="storyViewerText" class="font-heading font-extrabold text-xl leading-snug">
+          8 glasses down! Hydration goal crushed today ✨
+        </p>
+        <p id="storyViewerQuote" class="text-xs text-white/80 italic font-light">
+          "Small daily habits compound into lifelong vitality."
+        </p>
+      </div>
+
+      <!-- Interactive Quick Emoji Reactions Bar -->
+      <div class="space-y-2">
+        <div class="flex justify-around items-center bg-black/30 backdrop-blur-xs p-2 rounded-2xl border border-white/20">
+          <button onclick="window.gatherSocialEngine.reactToStory('🔥')" class="text-2xl hover:scale-125 transition-transform">🔥</button>
+          <button onclick="window.gatherSocialEngine.reactToStory('❤️')" class="text-2xl hover:scale-125 transition-transform">❤️</button>
+          <button onclick="window.gatherSocialEngine.reactToStory('💧')" class="text-2xl hover:scale-125 transition-transform">💧</button>
+          <button onclick="window.gatherSocialEngine.reactToStory('👏')" class="text-2xl hover:scale-125 transition-transform">👏</button>
+          <button onclick="window.gatherSocialEngine.reactToStory('🌿')" class="text-2xl hover:scale-125 transition-transform">🌿</button>
+        </div>
+        <div class="flex justify-between text-[11px] text-white/60 px-1">
+          <button onclick="window.gatherSocialEngine.prevStory()">‹ Previous</button>
+          <button onclick="window.gatherSocialEngine.nextStory()">Next ›</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL 8: FRIEND PROFILE & WELLNESS NUDGE MODAL -->
+  <div id="friendProfileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative text-center space-y-4">
+      <button onclick="window.gatherSocialEngine.closeFriendProfile()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-sm">✕</button>
+
+      <!-- Friend Avatar & Bio -->
+      <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-burgundy to-rose text-white text-2xl font-bold flex items-center justify-center mx-auto shadow-md border-2 border-white">
+        <span id="friendProfileAvatar">M</span>
+      </div>
+
+      <div>
+        <h3 id="friendProfileName" class="font-heading font-extrabold text-lg text-gray-900 leading-tight">Maya Sharma</h3>
+        <span id="friendProfileHandle" class="text-xs text-gray-400 font-medium">@maya_sharma</span>
+        <p id="friendProfileBio" class="text-xs text-gray-600 mt-1.5 leading-relaxed px-2">
+          College sophomore · Hydration pal & yoga enthusiast · Making wellness social ✨
+        </p>
+      </div>
+
+      <!-- Friend's Health Twin in SVG -->
+      <div class="bg-card-bg p-3.5 rounded-2xl border border-gray-200">
+        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Maya's Health Twin</span>
+        <div id="friendProfileTwinSlot" class="flex justify-center items-center my-1">
+          <!-- SVG rendered here -->
+        </div>
+        <div class="flex justify-around items-center mt-2 text-xs">
+          <div>
+            <span class="text-gray-400 block text-[10px]">Current Stage</span>
+            <span id="friendProfileStage" class="font-bold text-burgundy">Stage 2 · Fledgling</span>
+          </div>
+          <div class="h-6 w-px bg-gray-200"></div>
+          <div>
+            <span class="text-gray-400 block text-[10px]">Circle</span>
+            <span id="friendProfileStreak" class="font-bold text-emerald-700">✨ Close Pal</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Send Wellness Nudge -->
+      <div class="space-y-2 pt-1 text-xs">
+        <span class="font-bold text-gray-700 block">Send Wellness Nudge</span>
+        <div class="flex space-x-2">
+          <button id="btnNudgeWater" class="flex-1 py-2 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold border border-blue-200 transition-all">
+            💧 Hydration Nudge
+          </button>
+          <button id="btnNudgeStreak" class="flex-1 py-2 rounded-xl bg-rose-50 text-burgundy hover:bg-rose-100 font-bold border border-rose-200 transition-all">
+            ✋ High-Five Cheer
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: WHISPER SNAP VIEWER (Full-screen ephemeral snap with countdown) -->
+  <div id="whisperSnapViewerModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-sm">
+    <div class="relative w-full max-w-sm mx-4 aspect-[3/4] rounded-3xl overflow-hidden shadow-2xl border-2 border-white/10">
+      
+      <!-- Snap Content (image or simulated) -->
+      <div id="snapViewerContent" class="w-full h-full relative">
+        <!-- filled by whisper-camera.js -->
+      </div>
+
+      <!-- Top: Progress Bar + Countdown -->
+      <div class="absolute top-0 left-0 right-0 z-20 p-3">
+        <div class="w-full h-1 bg-white/30 rounded-full overflow-hidden">
+          <div id="snapViewerProgressBar" class="h-full bg-white rounded-full" style="width:100%"></div>
+        </div>
+        <div class="flex justify-between items-center mt-2 text-white text-xs font-bold">
+          <span class="bg-black/50 px-2.5 py-1 rounded-full backdrop-blur-md">⚡ Ephemeral Snap</span>
+          <span id="snapViewerCountdown" class="bg-black/50 px-2.5 py-1 rounded-full backdrop-blur-md text-gold font-extrabold">6s</span>
+        </div>
+      </div>
+
+      <!-- Center: Sticker + Caption -->
+      <div class="absolute inset-0 flex flex-col items-center justify-center z-10 p-6 text-white text-center space-y-3">
+        <div id="snapViewerStickerSlot"></div>
+        <div id="snapViewerCaption" class="bg-black/60 backdrop-blur-sm px-4 py-2 rounded-2xl text-sm font-semibold max-w-[260px] shadow-md"></div>
+      </div>
+
+      <!-- Bottom: snap back button & privacy note -->
+      <div class="absolute bottom-3 left-4 right-4 z-20 flex flex-col items-center space-y-2">
+        <button id="snapViewerReplyBtn" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white font-extrabold text-xs shadow-lg flex items-center justify-center space-x-1.5 transition-all">
+          <span>📸</span>
+          <span>Snap Back (+1 🔥 Streak)</span>
+        </button>
+        <span class="bg-black/60 backdrop-blur-md px-3 py-1 rounded-full text-[10px] text-white/80 font-medium">
+          🔒 Ephemeral Snap · Disappears automatically
+        </span>
+      </div>
+
+      <!-- Close / Skip button -->
+      <button id="snapViewerCloseBtn" class="absolute top-3 right-3 z-30 w-8 h-8 rounded-full bg-black/50 backdrop-blur-md text-white flex items-center justify-center text-sm font-bold border border-white/20 hover:bg-black/70 transition-all">✕</button>
+    </div>
+  </div>
+
+  <!-- MORE SLIDE-UP MENU -->
+  <div id="moreMenu" class="hidden fixed inset-0 z-40 flex flex-col justify-end">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="window.strealthHideMoreMenu()"></div>
+    <div class="relative bg-white rounded-t-3xl p-5 shadow-2xl">
+      <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-4"></div>
+      <h3 class="font-heading font-bold text-sm text-gray-700 mb-3">More Features</h3>
+      <div class="grid grid-cols-3 gap-3">
+        <button onclick="window.strealthHideMoreMenu();switchView(&quot;whisper&quot;)" class="flex flex-col items-center gap-1.5 p-3 bg-pink-50 rounded-2xl border border-pink-300 relative shadow-xs text-pink-900"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3" stroke-width="2"/></svg><span class="text-xs font-bold">Whisper</span></button>
+        <button id="moreMenuBloomBtn" onclick="window.strealthHideMoreMenu();switchView(&quot;bloom&quot;)" class="flex flex-col items-center gap-1.5 p-3 bg-rose-50 rounded-2xl border border-rose-200 text-rose-800"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg><span class="text-xs font-semibold text-gray-700">Bloom</span></button>
+        <button onclick="window.strealthHideMoreMenu();switchView(&quot;aihealth&quot;)" class="flex flex-col items-center gap-1.5 p-3 bg-purple-50 rounded-2xl border border-purple-200 text-purple-800"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg><span class="text-xs font-semibold text-gray-700">Twin AI</span></button>
+        <button onclick="window.strealthHideMoreMenu();switchView(&quot;family&quot;)" class="flex flex-col items-center gap-1.5 p-3 bg-green-50 rounded-2xl border border-green-100 text-emerald-800"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg><span class="text-xs font-semibold text-gray-700">Family Circle</span></button>
+        <button onclick="window.strealthHideMoreMenu();switchView(&quot;social&quot;)" class="flex flex-col items-center gap-1.5 p-3 bg-orange-50 rounded-2xl border border-orange-100 text-orange-800"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span class="text-xs font-semibold text-gray-700">Gather</span></button>
+        <button onclick="window.strealthHideMoreMenu();switchView(&quot;profile&quot;)" class="flex flex-col items-center gap-1.5 p-3 bg-indigo-50 rounded-2xl border border-indigo-200 text-indigo-800"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span class="text-xs font-semibold text-gray-700">Profile</span></button>
+        <button onclick="window.strealthHideMoreMenu();switchView(&quot;privacy&quot;)" class="flex flex-col items-center gap-1.5 p-3 bg-gray-50 rounded-2xl border border-gray-100 text-gray-700"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg><span class="text-xs font-semibold text-gray-700">Privacy</span></button>
+        <button onclick="window.strealthHideMoreMenu();switchView(&quot;twin&quot;)" class="flex flex-col items-center gap-1.5 p-3 bg-yellow-50 rounded-2xl border border-yellow-100 text-amber-800"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg><span class="text-xs font-semibold text-gray-700">Health Twin</span></button>
+        <button onclick="window.strealthHideMoreMenu();switchView(&quot;home&quot;)" class="flex flex-col items-center gap-1.5 p-3 bg-rose-50 rounded-2xl border border-rose-100 text-burgundy"><svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg><span class="text-xs font-semibold text-gray-700">Check-in</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPTS -->
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/twin.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/bloom-pictorial.js"></script>
+  <script src="js/bloom-anonymous-chat.js"></script>
+  <script src="js/brotherhood-anon-chat.js"></script>
+  <script src="js/gather-social.js"></script>
+  <script src="js/ai-summary.js"></script>
+  <script src="js/whisper-camera.js"></script>
+  <script src="js/strealth-data-models.js"></script>
+  <script src="js/twin-chatgpt-brain.js"></script>
+  <script src="js/ai-assistant.js"></script>
+  <script src="js/health-intelligence.js"></script>
+  <script src="js/family-circle.js"></script>
+  <script src="js/community-care.js"></script>
+  <script src="js/ai-health-hub.js"></script>
+  <script src="js/voice-checkin.js"></script>
+  <script src="js/profile-view.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    window.strealthShowMoreMenu = function() { var m = document.getElementById('moreMenu'); if(m) m.classList.remove('hidden'); };
+    window.strealthHideMoreMenu = function() { var m = document.getElementById('moreMenu'); if(m) m.classList.add('hidden'); };
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
